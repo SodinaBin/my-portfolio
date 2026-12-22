@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --color-space-black: #0a0e17;
+  --color-space-navy: #0f1729;
+  --color-space-accent: #6366f1;   /* indigo, feels "cosmic" */
+  --color-space-glow: #22d3ee;     /* cyan, for highlights */
+  --color-space-text: #e2e8f0;
+  --color-space-muted: #94a3b8;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-space-black);
+  color: var(--color-space-text);
+  font-family: var(--font-body);
+}
+
+/* ---------- Shooting star ---------- */
+@keyframes shooting {
+  0% {
+    transform: translate(0, 0) rotate(-45deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(600px, 600px) rotate(-45deg);
+    opacity: 0;
+  }
+}
+
+.shooting-star {
+  position: absolute;
+  top: 10%;
+  left: 15%;
+  width: 3px;
+  height: 3px;
+  background: linear-gradient(-45deg, var(--color-space-glow), transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  animation: shooting 1.8s ease-out forwards;
+}
+
+.shooting-star::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 100px;
+  background: linear-gradient(0deg, var(--color-space-glow), transparent);
+  transform: translateX(-50%) translateY(-100%);
+}
