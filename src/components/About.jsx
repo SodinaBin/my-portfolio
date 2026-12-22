@@ -1,14 +1,227 @@
-import ParallaxGlow from './ParallaxGlow'
+import { useEffect, useRef } from 'react'
+import Earth from './Earth'
+
+const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v))
+const lerp = (a, b, t) => a + (b - a) * t
+const range = (q, start, end) => clamp((q - start) / (end - start))
+const smoothstep = (t) => t * t * (3 - 2 * t)
+// fades in over [a, b] and out over [c, d]
+const inOut = (q, a, b, c, d) => smoothstep(range(q, a, b)) * (1 - smoothstep(range(q, c, d)))
+
+// Scroll story, driven by q (0 = section top reaches the top of the screen,
+// 1 = the end of the pinned scroll):
+//   1. "Somewhere in a quiet arm of the Milky Way…"
+//   2. a beam of sunlight with a tiny blue speck in it: "…on a pale blue dot…"
+//   3. the speck grows into the Earth, which turns until Cambodia faces us and
+//      a small light comes on there: "…calling Cambodia home."
+//   4. the Earth moves aside (up on phones) and the bio appears.
+const SCROLL_ROOM = 4.5 // pinned scroll length, in screen heights (more = each scroll step moves the story less)
+// Pacing: the story glides toward the scroll position (EASE, per 60fps frame)
+// and never plays faster than MAX_SPEED (story per second), so a fast flick
+// still gives each line its moment. Scrolling itself is never slowed down.
+const EASE = 0.1
+const MAX_SPEED = 0.3
+const DOT_SCALE = 0.014 // the Earth's size while it's still a speck
+const HOME = { lon: 105, lat: 10 } // what faces us at the end: Cambodia (a little north of center)
+const SPIN = 150 // degrees the Earth turns on its way to Cambodia
 
 function About() {
+  const sectionRef = useRef(null)
+  const sceneRef = useRef(null)
+  const line1Ref = useRef(null)
+  const line2Ref = useRef(null)
+  const line3Ref = useRef(null)
+  const beamRef = useRef(null)
+  const dotRef = useRef(null)
+  const earthRef = useRef(null)
+  const bioRef = useRef(null)
+  const earthControl = useRef({ lon: HOME.lon + SPIN, lat: 0, marker: 0 })
+
+  useEffect(() => {
+    const section = sectionRef.current
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let target = 0
+    let current = 0
+    let rafId = null
+    let end = { x: 0, y: 0, scale: 1 }
+
+    // where the Earth ends up (beside the bio, or above it on phones): CSS vars
+    // on .about-scene, read once and again on resize
+    function readSceneVars() {
+      const style = getComputedStyle(sceneRef.current)
+      end = {
+        x: parseFloat(style.getPropertyValue('--earth-end-x')) || 0,
+        y: parseFloat(style.getPropertyValue('--earth-end-y')) || 0,
+        scale: parseFloat(style.getPropertyValue('--earth-end-scale')) || 1,
+      }
+    }
+
+    function readTarget() {
+      const rect = section.getBoundingClientRect()
+      const distance = rect.height - window.innerHeight
+      const scrolled = -rect.top
+      target = distance > 0 ? (distance - scrolled < 1 ? 1 : clamp(scrolled / distance)) : 1
+    }
+
+    const fade = (el, o, rise = 0) => {
+      el.style.opacity = o
+      el.style.transform = rise ? `translateY(${(1 - o) * rise}px)` : ''
+      el.style.visibility = o > 0.001 ? 'visible' : 'hidden'
+    }
+
+    function render(q) {
+      const vw = window.innerWidth / 100
+      const vh = window.innerHeight / 100
+
+      // already showing as the section scrolls in, so it rises into view with it
+      fade(line1Ref.current, inOut(q, -1, 0, 0.16, 0.21))
+      fade(line2Ref.current, inOut(q, 0.25, 0.31, 0.37, 0.42), 14)
+      fade(line3Ref.current, inOut(q, 0.58, 0.64, 0.7, 0.75), 14)
+      fade(beamRef.current, inOut(q, 0.18, 0.28, 0.44, 0.56))
+      fade(dotRef.current, inOut(q, 0.22, 0.3, 0.41, 0.47))
+
+      // grow from a speck to full size; even-feeling zoom (each step multiplies)
+      const grow = smoothstep(range(q, 0.4, 0.6))
+      let scale = DOT_SCALE * Math.pow(1 / DOT_SCALE, grow)
+      // then move aside for the bio
+      const move = smoothstep(range(q, 0.68, 0.84))
+      scale *= lerp(1, end.scale, move)
+      const earth = earthRef.current
+      earth.style.transform = `translate(${end.x * vw * move}px, ${end.y * vh * move}px) scale(${scale})`
+      earth.style.opacity = smoothstep(range(q, 0.38, 0.44))
+
+      // turn to Cambodia while growing, slowing as it arrives
+      const spin = 1 - Math.pow(1 - range(q, 0.4, 0.64), 3)
+      earthControl.current.lon = HOME.lon + SPIN * (1 - spin)
+      earthControl.current.lat = HOME.lat * spin
+      earthControl.current.marker = smoothstep(range(q, 0.6, 0.66))
+
+      const bio = range(q, 0.74, 0.9)
+      bioRef.current.style.visibility = bio > 0 ? 'visible' : 'hidden'
+      bioRef.current.style.setProperty('--bio', bio)
+    }
+
+    let lastFrame = 0
+    function tick(now) {
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.1) : 1 / 60
+      lastFrame = now
+      const maxStep = MAX_SPEED * dt
+      const step = (target - current) * (1 - Math.pow(1 - EASE, dt * 60))
+      current += clamp(step, -maxStep, maxStep)
+      if (Math.abs(target - current) < 0.0005) current = target
+      render(current)
+      if (current === target) {
+        rafId = null
+        lastFrame = 0
+      } else {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    function onScroll() {
+      readTarget()
+      if (!rafId) rafId = requestAnimationFrame(tick)
+    }
+
+    function onResize() {
+      readSceneVars()
+      if (reduceMotion) {
+        render(1)
+        return
+      }
+      readTarget()
+      render(current)
+    }
+
+    readSceneVars()
+    if (reduceMotion) {
+      // no pinned story: just the finished scene
+      section.style.height = '100vh'
+      render(1)
+      window.addEventListener('resize', onResize)
+      return () => window.removeEventListener('resize', onResize)
+    }
+
+    readTarget()
+    current = target
+    render(current)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+
   return (
-    <section id="about" className="max-w-3xl mx-auto px-6 py-32 relative overflow-hidden">
-      <ParallaxGlow speed={0.2} className="w-56 h-56 -top-10 right-0 bg-space-accent/15" />
-      <h2 className="font-display text-3xl font-bold mb-6 text-space-text">About Me</h2>
-      <p className="font-body text-space-muted leading-relaxed">
-        Write a couple sentences about your background — where you started,
-        what you've worked on, and what kind of engineering you enjoy most.
-      </p>
+    <section
+      id="about"
+      ref={sectionRef}
+      className="relative"
+      style={{ height: `${(1 + SCROLL_ROOM) * 100}vh` }}
+      aria-labelledby="about-heading"
+    >
+      <div ref={sceneRef} className="about-scene sticky top-0 h-screen overflow-hidden">
+        {/* sunlight scattered in the camera, like the Voyager "Pale Blue Dot" photo */}
+        <div ref={beamRef} className="about-beam" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div ref={dotRef} className="about-dot" aria-hidden="true" />
+
+        <div ref={earthRef} className="about-earth" aria-hidden="true">
+          <Earth control={earthControl} />
+        </div>
+
+        <p ref={line1Ref} className="about-line about-line-1">
+          Somewhere in a quiet arm of the Milky Way…
+        </p>
+        <p ref={line2Ref} className="about-line about-line-2">
+          …on a pale blue dot…
+        </p>
+        <p ref={line3Ref} className="about-line about-line-3">
+          …calling Cambodia home.
+        </p>
+
+        <div ref={bioRef} className="about-bio">
+          <h2 id="about-heading" className="about-eyebrow" style={{ '--i': 0 }}>
+            About Me
+          </h2>
+          <p className="about-hello" style={{ '--i': 1 }}>
+            Hello, I'm Sodina.
+          </p>
+          <p className="about-text" style={{ '--i': 2 }}>
+            I'm a fourth-year software engineering student who loves turning ideas into apps
+            people actually use. Most days you'll find me building mobile apps with Flutter,
+            picking up something new with every project, and enjoying the teamwork that gets them
+            shipped.
+          </p>
+          <p className="about-text about-text-soft" style={{ '--i': 3 }}>
+            Just one small speck in a very big universe, trying to make it a little better, one
+            line of code at a time.
+          </p>
+          <dl className="about-facts" style={{ '--i': 4 }}>
+            <div>
+              <dt>Studying</dt>
+              <dd>Software Engineering, CamTech · since 2023</dd>
+            </div>
+            <div>
+              <dt>Home</dt>
+              <dd>Cambodia</dd>
+            </div>
+            <div>
+              <dt>Languages</dt>
+              <dd>Khmer, English</dd>
+            </div>
+            <div>
+              <dt>Building</dt>
+              <dd>Mobile apps with Flutter</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
     </section>
   )
 }

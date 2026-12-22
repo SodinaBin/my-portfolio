@@ -18,6 +18,27 @@ const COMET_IMAGE_ANGLE = 180 - 17.7
 // from --name-rise on .hero-scene (index.css), since phones need a longer rise.
 const MOON_DROP = 0.35 // how far above its final spot the moon starts, in viewport heights
 const NAME_DONE_AT = 0.85 // name + moon finish here, then the button/navbar settle in
+const INTRO_ROOM = 1.2 // scroll room for the intro, in screen heights
+const HOLD_ROOM = 0.8 // after the intro, the finished hero stays pinned for this much more scroll
+// How much the landscape lags the page as the hero leaves is --exit-drift on
+// .hero-scene (index.css), shared with the CSS version of the exit animation.
+
+// Where the page was when it was last left (see "Refresh" in the effect)
+const STATE_KEY = 'hero-state'
+function restorableState() {
+  const nav = performance.getEntriesByType('navigation')[0]
+  if (!nav || (nav.type !== 'reload' && nav.type !== 'back_forward')) return null
+  try {
+    const state = JSON.parse(sessionStorage.getItem(STATE_KEY))
+    return state && state.y > 0 ? state : null
+  } catch {
+    return null
+  }
+}
+
+// Section heights: the screen, plus the intro's scroll room until it locks, plus the hold
+const INITIAL_HEIGHT = `${(1 + INTRO_ROOM + HOLD_ROOM) * 100}vh`
+const LOCKED_HEIGHT = `${(1 + HOLD_ROOM) * 100}vh`
 
 function Hero() {
   const sectionRef = useRef(null)
@@ -28,6 +49,8 @@ function Hero() {
   const cometRef = useRef(null)
   const ctaRef = useRef(null)
   const sceneRef = useRef(null)
+  const driftRef = useRef(null)
+  const cueDriftRef = useRef(null)
 
   useEffect(() => {
     const section = sectionRef.current
@@ -59,15 +82,23 @@ function Hero() {
     }
 
     let nameRise = 0.5
-    function readNameRise() {
-      nameRise = parseFloat(getComputedStyle(sceneRef.current).getPropertyValue('--name-rise')) || 0.5
+    let exitDrift = 0.35
+    function readSceneVars() {
+      const style = getComputedStyle(sceneRef.current)
+      nameRise = parseFloat(style.getPropertyValue('--name-rise')) || 0.5
+      exitDrift = parseFloat(style.getPropertyValue('--exit-drift')) || 0.35
     }
-    readNameRise()
+    readSceneVars()
 
     function readTarget() {
       const rect = section.getBoundingClientRect()
-      const distance = rect.height - window.innerHeight
-      target = distance > 0 ? clamp(-rect.top / distance) : 1
+      // the hold at the end is part of the section but not of the intro
+      const distance = rect.height - window.innerHeight * (1 + HOLD_ROOM)
+      const scrolled = -rect.top
+      // within a pixel of the end counts as the end: the section's height can be
+      // fractional (220vh) while scroll positions are whole pixels, so otherwise
+      // stopping exactly at the end leaves p just short of 1 and it never locks
+      target = distance > 0 ? (distance - scrolled < 1 ? 1 : clamp(scrolled / distance)) : 1
     }
 
     function render(p, dt = 0) {
@@ -162,9 +193,13 @@ function Hero() {
       cometFlyingOut = false
       render(1)
 
-      const removed = section.offsetHeight - window.innerHeight
+      const before = section.offsetHeight
       const y = window.scrollY
-      section.style.height = '100vh'
+      section.style.height = LOCKED_HEIGHT
+      const removed = before - section.offsetHeight
+      // tell anything else that follows the scroll position (the star field) that
+      // this jump isn't real movement
+      window.dispatchEvent(new CustomEvent('hero-lock', { detail: { removed } }))
       window.scrollTo({ top: Math.max(0, y - removed), behavior: 'instant' })
     }
 
@@ -175,7 +210,9 @@ function Hero() {
     }
 
     function onResize() {
-      readNameRise()
+      readSceneVars()
+      lastPast = -1
+      onExitScroll()
       if (locked) {
         render(1)
         return
@@ -185,38 +222,105 @@ function Hero() {
       if (cometFlyingOut && !rafId) rafId = requestAnimationFrame(tick)
     }
 
+    // Leaving the hero: once its bottom edge moves up past the bottom of the
+    // screen, the landscape drifts up more slowly than the page (as if the camera
+    // tilts up from the lake into the sky) and the name and scroll cue fade out.
+    // The fade at the hero's bottom edge stays put (see .hero-fade), so the
+    // landscape never shows a hard edge.
+    // Browsers with scroll-driven animations do this in CSS ("Hero exit" in
+    // index.css), in step with the scrolling itself. Done here from scroll
+    // events it lags the page by a frame and wobbles, so this is only the
+    // fallback for other browsers (keep the two in step).
+    const cssExit = CSS.supports('animation-timeline: view()')
+    let exitRaf = null
+    let lastPast = -1
+    function renderExit() {
+      exitRaf = null
+      const vh = window.innerHeight
+      const past = clamp((vh - section.getBoundingClientRect().bottom) / vh) * vh
+      if (past === lastPast) return
+      lastPast = past
+      const e = past / vh
+      driftRef.current.style.transform = past ? `translateY(${past * exitDrift}px)` : ''
+      cueDriftRef.current.style.transform = past ? `translateY(${past * exitDrift}px)` : ''
+      cueDriftRef.current.style.opacity = 1 - clamp(e * 3)
+      nameRef.current.style.opacity = 1 - clamp(e * 1.6)
+    }
+    function onExitScroll() {
+      if (cssExit) return
+      if (!exitRaf) exitRaf = requestAnimationFrame(renderExit)
+    }
+
+    function saveState() {
+      try {
+        sessionStorage.setItem(STATE_KEY, JSON.stringify({ y: window.scrollY, locked }))
+      } catch {
+        // storage unavailable (private mode etc.): a refresh just replays the intro
+      }
+    }
+
     function cleanup() {
+      window.removeEventListener('pagehide', saveState)
       cancelAnimationFrame(rafId)
+      cancelAnimationFrame(exitRaf)
       clearTimeout(lockTimer)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onExitScroll)
       window.removeEventListener('resize', onResize)
       root.style.removeProperty('--nav-opacity')
       root.removeAttribute('data-nav-hidden')
     }
 
     if (reduceMotion) {
-      // Show the finished scene, no scroll room, and skip all motion
+      // Show the finished scene, no intro scroll room, and skip all motion
       cometRef.current.style.display = 'none'
       locked = true
-      section.style.height = '100vh'
+      section.style.height = LOCKED_HEIGHT
       render(1)
       window.addEventListener('resize', onResize)
       return cleanup
     }
 
+    // Refresh / back-forward: the browser would restore the old scroll position
+    // into a different layout (the hero is tall again until it locks), landing
+    // mid-intro with the comet frozen on screen. Instead we remember whether the
+    // hero had locked and where the page was, and put both back exactly.
+    // A fresh visit, or a refresh at the very top, plays the intro as usual.
+    window.addEventListener('pagehide', saveState)
+    history.scrollRestoration = 'manual'
+    const saved = restorableState()
+    if (saved?.locked) {
+      locked = true
+      section.style.height = LOCKED_HEIGHT
+      target = current = 1
+      cometP = 1
+      render(1)
+      window.scrollTo({ top: saved.y, behavior: 'instant' })
+      window.addEventListener('scroll', onExitScroll, { passive: true })
+      window.addEventListener('resize', onResize)
+      if (!cssExit) renderExit()
+      return cleanup
+    }
+    if (saved) window.scrollTo({ top: saved.y, behavior: 'instant' })
+
     readTarget()
     current = target
+    // loading partway into the intro: the comet has already passed, rather than
+    // sitting frozen mid-flight
+    if (target > 0.02) cometP = 1
     render(current)
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onExitScroll, { passive: true })
     window.addEventListener('resize', onResize)
-    scheduleLock() // e.g. the page was reloaded while scrolled past the hero
+    if (!cssExit) renderExit()
+    scheduleLock() // e.g. the page was loaded while scrolled past the hero
 
     return cleanup
   }, [])
 
   return (
     // Tall section = scroll room; the inner scene stays pinned while it plays
-    <section id="home" ref={sectionRef} className="relative h-[220vh]">
+    <section id="home" ref={sectionRef} className="relative" style={{ height: INITIAL_HEIGHT }}>
       <div ref={sceneRef} className="hero-scene sticky top-0 h-screen overflow-hidden">
         {/* faint purple milky-way haze behind the peaks */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_62%_42%,rgba(126,58,150,0.14),transparent_55%)]" />
@@ -229,64 +333,72 @@ function Hero() {
           className="absolute left-0 top-0 w-[clamp(90px,11vw,210px)] max-w-none select-none will-change-transform"
         />
 
-        {/* Name + tagline: sits behind the mountains so they can hide it */}
-        <div
-          ref={nameRef}
-          className="absolute inset-x-0 top-(--name-top) flex flex-col items-center px-6 text-center will-change-transform"
-        >
-          <h1 className="hero-name" aria-label="Sodina">
-            <span aria-hidden="true">S</span>
-            <span className="moon-slot" aria-hidden="true">
-              <span ref={moonRef} className="moon-body will-change-transform">
-                <Moon />
-              </span>
-            </span>
-            <span aria-hidden="true">DINA</span>
-          </h1>
-          <p className="mt-[2.5vh] max-w-[28rem] text-[clamp(0.95rem,0.55rem+0.9vh,1.15rem)] font-medium leading-snug text-white">
-            Engineering software with precision and style, one elegant solution at a time.
-          </p>
+        {/* Everything below fades out softly at the hero's bottom edge (.hero-fade
+            stays put); the drift layer inside lags the page as the hero leaves. */}
+        <div className="hero-fade absolute inset-0">
+          <div ref={driftRef} className="hero-drift absolute inset-0 will-change-transform">
+            {/* Name + tagline: sits behind the mountains so they can hide it */}
+            <div
+              ref={nameRef}
+              className="hero-exit-name absolute inset-x-0 top-(--name-top) flex flex-col items-center px-6 text-center will-change-transform"
+            >
+              <h1 className="hero-name" aria-label="Sodina">
+                <span aria-hidden="true">S</span>
+                <span className="moon-slot" aria-hidden="true">
+                  <span ref={moonRef} className="moon-body will-change-transform">
+                    <Moon />
+                  </span>
+                </span>
+                <span aria-hidden="true">DINA</span>
+              </h1>
+              <p className="mt-[2.5vh] max-w-[28rem] text-[clamp(0.95rem,0.55rem+0.9vh,1.15rem)] font-medium leading-snug text-white">
+                Engineering software with precision and style, one elegant solution at a time.
+              </p>
+            </div>
+
+            {/* Landscape, sized per layer (the sizes are in .hero-scene in index.css):
+                - mountains: at least full width, and tall (175vh wide) so the peaks feel big;
+                  --mtn-top sets where their tops sit. Zooms around a point just below the peaks.
+                - lake: sized by screen height (150vh wide) to keep the mockup's proportions,
+                  pinned by its shoreline (~78% down the image) at --shore. Its sides fade out
+                  (see .lake-layer) for windows wider than it. Zooms around its middle. */}
+            <img
+              ref={mountainRef}
+              src={mountainImg}
+              alt=""
+              draggable="false"
+              className="mountain-layer absolute left-1/2 top-(--mtn-top) w-(--mtn-w) max-w-none origin-[50%_22.6%] -translate-x-1/2 select-none will-change-transform"
+            />
+
+            <img
+              ref={lakeRef}
+              src={lakeImg}
+              alt=""
+              draggable="false"
+              className="lake-layer absolute bottom-[calc(100%-var(--shore))] left-1/2 w-(--lake-w) max-w-none origin-[50%_52%] -translate-x-1/2 translate-y-[22%] select-none will-change-transform"
+            />
+          </div>
+
+          {/* only shown on wide windows (see index.css): darkens the sides */}
+          <div className="hero-vignette pointer-events-none absolute inset-0 hidden" />
         </div>
-
-        {/* Landscape, sized per layer (the sizes are in .hero-scene in index.css):
-            - mountains: at least full width, and tall (175vh wide) so the peaks feel big;
-              --mtn-top sets where their tops sit. Zooms around a point just below the peaks.
-            - lake: sized by screen height (150vh wide) to keep the mockup's proportions,
-              pinned by its shoreline (~78% down the image) at --shore. Its sides fade out
-              (see .lake-layer) for windows wider than it. Zooms around its middle. */}
-        <img
-          ref={mountainRef}
-          src={mountainImg}
-          alt=""
-          draggable="false"
-          className="mountain-layer absolute left-1/2 top-(--mtn-top) w-(--mtn-w) max-w-none origin-[50%_22.6%] -translate-x-1/2 select-none will-change-transform"
-        />
-
-        <img
-          ref={lakeRef}
-          src={lakeImg}
-          alt=""
-          draggable="false"
-          className="lake-layer absolute bottom-[calc(100%-var(--shore))] left-1/2 w-(--lake-w) max-w-none origin-[50%_52%] -translate-x-1/2 translate-y-[22%] select-none will-change-transform"
-        />
-
-        {/* only shown on wide windows (see index.css): darkens the sides */}
-        <div className="hero-vignette pointer-events-none absolute inset-0 hidden" />
 
         {/* Scroll cue: a little star falls down a thin line and lands on the lake
             with a ripple (animation in index.css). Clicking it goes to About Me. */}
-        <a
-          ref={ctaRef}
-          href="#about"
-          aria-label="Scroll to About Me"
-          className="scroll-cue absolute bottom-[3vh] left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 px-6 pt-2 text-[0.7rem] font-medium uppercase tracking-[0.35em] text-white/75 opacity-0 transition-colors hover:text-white"
-        >
-          <span className="pl-[0.35em]">Explore</span>
-          <span className="scroll-cue-track" aria-hidden="true">
-            <span className="scroll-cue-star" />
-          </span>
-          <span className="scroll-cue-ripple" aria-hidden="true" />
-        </a>
+        <div ref={cueDriftRef} className="hero-exit-cue pointer-events-none absolute inset-0">
+          <a
+            ref={ctaRef}
+            href="#about"
+            aria-label="Scroll to About Me"
+            className="scroll-cue absolute bottom-[3vh] left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 px-6 pt-2 text-[0.7rem] font-medium uppercase tracking-[0.35em] text-white/75 opacity-0 transition-colors hover:text-white"
+          >
+            <span className="pl-[0.35em]">Explore</span>
+            <span className="scroll-cue-track" aria-hidden="true">
+              <span className="scroll-cue-star" />
+            </span>
+            <span className="scroll-cue-ripple" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
   )
