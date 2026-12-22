@@ -138,7 +138,7 @@ function Hero() {
           src={cometImg}
           alt=""
           draggable="false"
-          className="absolute left-0 top-0 w-[clamp(160px,22vw,420px)] max-w-none select-none will-change-transform"
+          className="absolute left-0 top-0 w-[clamp(90px,11vw,210px)] max-w-none select-none will-change-transform"
         />
 
         {/* Name + tagline: sits behind the mountains so they can hide it */}
