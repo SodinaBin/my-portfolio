@@ -1,51 +1,187 @@
-import ParallaxGlow from './ParallaxGlow'
-import ParallaxImage from './ParallaxImage'
-import moonImg from '../assets/graphics/moon.svg'
-import mountainFarImg from '../assets/graphics/mountain-far.svg'
-import mountainNearImg from '../assets/graphics/mountain-near.svg'
+import { useEffect, useRef } from 'react'
+import mountainImg from '../assets/images/resource/Mountain_Fg.png'
+import lakeImg from '../assets/images/resource/Lake_Fg.png'
+import moonImg from '../assets/images/resource/Moon.png'
+import cometImg from '../assets/images/resource/comet.png'
+
+const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v))
+// progress of p through [start, end], as 0..1
+const range = (p, start, end) => clamp((p - start) / (end - start))
+const lerp = (a, b, t) => a + (b - a) * t
+const smoothstep = (t) => t * t * (3 - 2 * t)
+
+// Direction the comet's head points in comet.png (tail up-right, head down-left)
+const COMET_IMAGE_ANGLE = 180 - 17.7
+
+// Scroll tuning: everything is driven by p (0 = top of page, 1 = end of the hero)
+const NAME_RISE = 0.5 // how far below its final spot the name starts, in viewport heights
+const MOON_DROP = 0.35 // how far above its final spot the moon starts, in viewport heights
+const NAME_DONE_AT = 0.85 // name + moon finish here, then the button/navbar settle in
 
 function Hero() {
+  const sectionRef = useRef(null)
+  const mountainRef = useRef(null)
+  const lakeRef = useRef(null)
+  const nameRef = useRef(null)
+  const moonRef = useRef(null)
+  const cometRef = useRef(null)
+  const ctaRef = useRef(null)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    const root = document.documentElement
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let target = 0
+    let current = 0
+    let rafId = null
+
+    function readTarget() {
+      const rect = section.getBoundingClientRect()
+      const distance = rect.height - window.innerHeight
+      target = distance > 0 ? clamp(-rect.top / distance) : 1
+    }
+
+    function render(p) {
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+
+      // Camera zooms out: the lake is closer, so it moves more than the mountains
+      mountainRef.current.style.transform = `scale(${lerp(1.21, 1, p)})`
+      lakeRef.current.style.transform = `scale(${lerp(1.27, 1, p)})`
+
+      // Name rises from behind the mountains; the moon (inside the name)
+      // drops from above the screen and lands in the "O" slot
+      const t = smoothstep(range(p, 0, NAME_DONE_AT))
+      const nameShift = (1 - t) * NAME_RISE * vh
+      nameRef.current.style.transform = `translateY(${nameShift}px)`
+      moonRef.current.style.transform = `translateY(${-nameShift - (1 - t) * MOON_DROP * vh}px)`
+
+      // Comet: enters just off the top-right corner, exits past the left edge.
+      // This path keeps it clear of the falling moon on desktop and phone sizes.
+      const comet = cometRef.current
+      const cw = comet.offsetWidth
+      const ch = comet.offsetHeight
+      const startX = vw * 1.05
+      const startY = ch * 0.3
+      const endX = -cw * 1.2
+      const endY = vh * 0.5
+      const travelAngle = (Math.atan2(endY - startY, endX - startX) * 180) / Math.PI
+      comet.style.transform =
+        `translate(${lerp(startX, endX, p)}px, ${lerp(startY, endY, p)}px) ` +
+        `rotate(${travelAngle - COMET_IMAGE_ANGLE}deg)`
+
+      ctaRef.current.style.opacity = range(p, NAME_DONE_AT, 1)
+      ctaRef.current.style.pointerEvents = p > NAME_DONE_AT ? 'auto' : 'none'
+
+      // Navbar reads these (see .site-nav in index.css)
+      const navOpacity = range(p, 0.7, 1)
+      root.style.setProperty('--nav-opacity', navOpacity)
+      root.toggleAttribute('data-nav-hidden', navOpacity < 0.05)
+    }
+
+    // Ease toward the scroll position so wheel steps feel smooth
+    function tick() {
+      current += (target - current) * 0.15
+      if (Math.abs(target - current) < 0.0005) current = target
+      render(current)
+      rafId = current === target ? null : requestAnimationFrame(tick)
+    }
+
+    function onScroll() {
+      readTarget()
+      if (!rafId) rafId = requestAnimationFrame(tick)
+    }
+
+    function onResize() {
+      readTarget()
+      render(current)
+    }
+
+    if (reduceMotion) {
+      // Show the finished scene and skip all motion
+      cometRef.current.style.display = 'none'
+      current = 1
+      render(1)
+      window.addEventListener('resize', () => render(1))
+      return () => {
+        root.style.removeProperty('--nav-opacity')
+        root.removeAttribute('data-nav-hidden')
+      }
+    }
+
+    readTarget()
+    current = target
+    render(current)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+      root.style.removeProperty('--nav-opacity')
+      root.removeAttribute('data-nav-hidden')
+    }
+  }, [])
+
   return (
-    <section className="min-h-screen flex flex-col justify-center items-center text-center px-6 relative overflow-hidden">
-      {/* Glows: drift at different speeds for depth */}
-      <ParallaxGlow speed={0.3} className="w-64 h-64 top-10 left-10 bg-space-accent/20" />
-      <ParallaxGlow speed={-0.15} className="w-48 h-48 bottom-10 right-10 bg-space-glow/10" />
+    // Tall section = scroll room; the inner scene stays pinned while it plays
+    <section id="home" ref={sectionRef} className="relative h-[220vh]">
+      <div className="sticky top-0 h-screen overflow-hidden">
+        {/* faint purple milky-way haze behind the peaks */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_62%_42%,rgba(126,58,150,0.14),transparent_55%)]" />
 
-      {/* Moon: far away, moves slowly */}
-      <ParallaxImage
-        src={moonImg}
-        speed={0.25}
-        className="top-24 right-[12%] w-24 md:w-36 -z-10 opacity-90"
-      />
+        <img
+          ref={cometRef}
+          src={cometImg}
+          alt=""
+          draggable="false"
+          className="absolute left-0 top-0 w-[clamp(160px,22vw,420px)] max-w-none select-none will-change-transform"
+        />
 
-      {/* Mountains: far layer moves a little, near layer moves less (anchored to the ground) */}
-      <ParallaxImage
-        src={mountainFarImg}
-        speed={0.12}
-        className="bottom-0 left-0 w-full h-auto -z-10 opacity-70"
-      />
-      <ParallaxImage
-        src={mountainNearImg}
-        speed={0.04}
-        className="bottom-0 left-0 w-full h-auto -z-10"
-      />
+        {/* Name + tagline: sits behind the mountains so they can hide it */}
+        <div
+          ref={nameRef}
+          className="absolute inset-x-0 top-[15vh] flex flex-col items-center px-6 text-center will-change-transform"
+        >
+          <h1 className="hero-name" aria-label="Sodina">
+            <span aria-hidden="true">S</span>
+            <span className="moon-slot" aria-hidden="true">
+              <img ref={moonRef} src={moonImg} alt="" draggable="false" className="will-change-transform" />
+            </span>
+            <span aria-hidden="true">DINA</span>
+          </h1>
+          <p className="mt-[3vh] max-w-[34rem] text-[clamp(1rem,0.6rem+1vh,1.3rem)] font-medium leading-snug text-white">
+            Engineering software with precision and style, one elegant solution at a time.
+          </p>
+        </div>
 
-      <p className="font-body text-space-glow text-sm tracking-widest uppercase mb-4">
-        Software Engineer
-      </p>
-      <h1 className="font-display text-5xl md:text-6xl font-bold mb-4 text-space-text">
-        Hi, I'm Your Name
-      </h1>
-      <p className="font-body text-lg text-space-muted max-w-xl">
-        Building clean, reliable products across web and mobile.
-      </p>
+        <div ref={mountainRef} className="absolute inset-0 origin-[50%_53%] will-change-transform">
+          <img
+            src={mountainImg}
+            alt=""
+            draggable="false"
+            className="absolute left-1/2 top-[36%] w-[max(100vw,155vh)] max-w-none -translate-x-1/2 select-none"
+          />
+        </div>
 
-      <a
-        href="#projects"
-        className="mt-8 px-6 py-3 border border-space-accent text-space-text rounded-lg hover:bg-space-accent hover:shadow-[0_0_20px_rgba(99,102,241,0.5)] transition"
-      >
-        View My Work
-      </a>
+        <div ref={lakeRef} className="absolute inset-0 origin-[50%_82%] will-change-transform">
+          <img
+            src={lakeImg}
+            alt=""
+            draggable="false"
+            className="absolute left-1/2 top-[53.3%] w-[max(100vw,155vh)] max-w-none -translate-x-1/2 select-none"
+          />
+        </div>
+
+        <a
+          ref={ctaRef}
+          href="#about"
+          className="absolute bottom-[5vh] left-1/2 -translate-x-1/2 rounded-lg bg-black px-8 py-4 text-lg font-semibold text-white opacity-0 transition-colors hover:bg-neutral-800"
+        >
+          Learn more
+        </a>
+      </div>
     </section>
   )
 }

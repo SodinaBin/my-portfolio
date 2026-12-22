@@ -20,13 +20,17 @@ Other scripts:
 
 ## Where things live
 
-- `src/components/` sections + StarField, ShootingStar, ParallaxGlow, ParallaxImage
+- `src/components/Hero.jsx` scroll-driven hero: camera zoom on the mountain/lake layers, name rising
+  from behind the mountains, moon dropping in as the O, comet crossing NE to SW. Tuning constants
+  are at the top of the file.
+- `src/components/Navbar.jsx` hidden at the top, fades in as the hero animation finishes
+- `src/components/` other sections + StarField, ParallaxGlow
 - `src/hooks/useParallax.js` scroll hook
-- `src/assets/graphics/` decorative art (moon, mountains) - swap in your own
-- `src/assets/images/` project screenshots and profile photo
+- `src/assets/images/resource/` hero layers (Mountain_Fg, Lake_Fg, Moon, comet)
+- `design/reference/` design mockups (not shipped with the site)
 - Theme colors/fonts: `@theme` block in `src/index.css`
 
 ## Accessibility
 
-All motion (twinkling stars, shooting star, parallax, smooth scrolling) is turned off
-when the visitor's system has "reduce motion" enabled.
+All motion (twinkling stars, hero scroll animation, comet, parallax, smooth scrolling) is turned off
+when the visitor's system has "reduce motion" enabled; the hero shows its finished state.
