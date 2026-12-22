@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# private documents kept next to the assets for reference (e.g. the CV): never publish
+src/assets/**/*.pdf
