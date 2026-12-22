@@ -6,14 +6,16 @@ function StarField() {
   useEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let stars = []
     let scrollY = window.scrollY
     let frame = 0
     let rafId
 
     function resize() {
+      // match the canvas to the viewport so stars aren't stretched
       canvas.width = window.innerWidth
-      canvas.height = window.innerHeight * 3 // taller than viewport for scroll room
+      canvas.height = window.innerHeight
       stars = Array.from({ length: 200 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
@@ -23,17 +25,18 @@ function StarField() {
         twinklePhase: Math.random() * Math.PI * 2,    // offsets so they're not synced
         baseAlpha: Math.random() * 0.4 + 0.3,         // average brightness
       }))
+      // with reduced motion there's no animation loop, so redraw once here
+      if (reduceMotion) drawStars()
     }
 
-    function draw() {
+    function drawStars() {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      frame++
 
       stars.forEach((s) => {
         const parallaxY = (s.y - scrollY * s.depth) % canvas.height
         const y = parallaxY < 0 ? parallaxY + canvas.height : parallaxY
 
-        const twinkle = Math.sin(frame * s.twinkleSpeed + s.twinklePhase)
+        const twinkle = reduceMotion ? 0 : Math.sin(frame * s.twinkleSpeed + s.twinklePhase)
         const alpha = s.baseAlpha + twinkle * 0.3
 
         ctx.globalAlpha = Math.max(0.1, Math.min(1, alpha))
@@ -42,18 +45,25 @@ function StarField() {
         ctx.arc(s.x, y, s.r, 0, Math.PI * 2)
         ctx.fill()
       })
+    }
 
-      rafId = requestAnimationFrame(draw)
+    function animate() {
+      frame++
+      drawStars()
+      rafId = requestAnimationFrame(animate)
     }
 
     function handleScroll() {
       scrollY = window.scrollY
     }
 
+    if (reduceMotion) scrollY = 0 // static sky, no parallax
     resize()
     window.addEventListener('resize', resize)
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    draw()
+    if (!reduceMotion) {
+      window.addEventListener('scroll', handleScroll, { passive: true })
+      animate()
+    }
 
     return () => {
       cancelAnimationFrame(rafId)

@@ -4,6 +4,9 @@ export function useParallax() {
   const [offsetY, setOffsetY] = useState(0)
 
   useEffect(() => {
+    // respect the OS "reduce motion" setting: keep everything still
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
     let ticking = false
     const handleScroll = () => {
       if (!ticking) {
