@@ -30,7 +30,7 @@ body {
   align-items: baseline;
   font-family: "Inter", sans-serif;
   font-weight: 900;
-  font-size: min(12.4vh, 17vw);
+  font-size: min(9.5vh, 14vw);
   line-height: 1;
   letter-spacing: -0.01em;
   color: #fff;

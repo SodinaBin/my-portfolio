@@ -129,7 +129,7 @@ function Hero() {
   return (
     // Tall section = scroll room; the inner scene stays pinned while it plays
     <section id="home" ref={sectionRef} className="relative h-[220vh]">
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-screen overflow-hidden [--land-top:40%] [--land-w:max(100vw,140vh)]">
         {/* faint purple milky-way haze behind the peaks */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_62%_42%,rgba(126,58,150,0.14),transparent_55%)]" />
 
@@ -153,28 +153,29 @@ function Hero() {
             </span>
             <span aria-hidden="true">DINA</span>
           </h1>
-          <p className="mt-[3vh] max-w-[34rem] text-[clamp(1rem,0.6rem+1vh,1.3rem)] font-medium leading-snug text-white">
+          <p className="mt-[2.5vh] max-w-[28rem] text-[clamp(0.95rem,0.55rem+0.9vh,1.15rem)] font-medium leading-snug text-white">
             Engineering software with precision and style, one elegant solution at a time.
           </p>
         </div>
 
+        {/* Landscape: both layers share one width, and the lake always sits 11.2% of
+            that width below the mountains, so they keep the same arrangement on every
+            screen. --land-top moves the whole landscape up or down. */}
         <div ref={mountainRef} className="absolute inset-0 origin-[50%_53%] will-change-transform">
           <img
             src={mountainImg}
             alt=""
             draggable="false"
-            className="absolute left-1/2 top-[44%] w-[max(100vw,140vh)] max-w-none -translate-x-1/2 select-none"
+            className="absolute left-1/2 top-(--land-top) w-(--land-w) max-w-none -translate-x-1/2 select-none"
           />
         </div>
 
         <div ref={lakeRef} className="absolute inset-0 origin-[50%_82%] will-change-transform">
-          {/* The shoreline is ~78% down this image: shifting it 22% of its own height
-              keeps the shoreline 4vh above the bottom on any screen shape */}
           <img
             src={lakeImg}
             alt=""
             draggable="false"
-            className="absolute bottom-[4vh] left-1/2 w-[max(100vw,140vh)] max-w-none -translate-x-1/2 translate-y-[22%] select-none"
+            className="absolute left-1/2 top-[calc(var(--land-top)+var(--land-w)*0.112)] w-(--land-w) max-w-none -translate-x-1/2 select-none"
           />
         </div>
 
