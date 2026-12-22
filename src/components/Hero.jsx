@@ -56,18 +56,20 @@ function Hero() {
       nameRef.current.style.transform = `translateY(${nameShift}px)`
       moonRef.current.style.transform = `translateY(${-nameShift - (1 - t) * MOON_DROP * vh}px)`
 
-      // Comet: enters just off the top-right corner, exits past the left edge.
-      // This path keeps it clear of the falling moon on desktop and phone sizes.
+      // Comet: drops in through the top edge on the right, exits past the left edge.
+      // Path and pacing (fast at first, then slowing) were picked so it never
+      // lines up with the falling moon or the empty "O" slot, on desktop or phone.
       const comet = cometRef.current
       const cw = comet.offsetWidth
       const ch = comet.offsetHeight
-      const startX = vw * 1.05
-      const startY = ch * 0.3
+      const startX = vw * 0.7
+      const startY = -ch * 0.5
       const endX = -cw * 1.2
-      const endY = vh * 0.5
+      const endY = vh * 0.3
+      const q = p ** 0.6
       const travelAngle = (Math.atan2(endY - startY, endX - startX) * 180) / Math.PI
       comet.style.transform =
-        `translate(${lerp(startX, endX, p)}px, ${lerp(startY, endY, p)}px) ` +
+        `translate(${lerp(startX, endX, q)}px, ${lerp(startY, endY, q)}px) ` +
         `rotate(${travelAngle - COMET_IMAGE_ANGLE}deg)`
 
       ctaRef.current.style.opacity = range(p, NAME_DONE_AT, 1)
@@ -161,16 +163,18 @@ function Hero() {
             src={mountainImg}
             alt=""
             draggable="false"
-            className="absolute left-1/2 top-[36%] w-[max(100vw,155vh)] max-w-none -translate-x-1/2 select-none"
+            className="absolute left-1/2 top-[44%] w-[max(100vw,140vh)] max-w-none -translate-x-1/2 select-none"
           />
         </div>
 
         <div ref={lakeRef} className="absolute inset-0 origin-[50%_82%] will-change-transform">
+          {/* The shoreline is ~78% down this image: shifting it 22% of its own height
+              keeps the shoreline 4vh above the bottom on any screen shape */}
           <img
             src={lakeImg}
             alt=""
             draggable="false"
-            className="absolute left-1/2 top-[53.3%] w-[max(100vw,155vh)] max-w-none -translate-x-1/2 select-none"
+            className="absolute bottom-[4vh] left-1/2 w-[max(100vw,140vh)] max-w-none -translate-x-1/2 translate-y-[22%] select-none"
           />
         </div>
 
