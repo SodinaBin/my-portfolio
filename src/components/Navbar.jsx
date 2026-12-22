@@ -4,8 +4,7 @@ import moon from '../assets/images/resource/Moon.png'
 const links = [
   { label: 'Home', href: '#home' },
   { label: 'About Me', href: '#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'My Work', href: '#projects' },
+  { label: 'Missions', href: '#missions' },
 ]
 
 // Slim and see-through over the hero. Hidden at the top of the page; the Hero

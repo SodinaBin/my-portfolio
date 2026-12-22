@@ -29,11 +29,13 @@ Other scripts:
 - `src/components/About.jsx` About Me: a pinned scroll story from the Milky Way to a pale blue dot to Earth turning to Cambodia, then the bio
 - `src/components/Earth.jsx` the WebGL2 Earth used there (falls back to a painted globe)
 - `src/components/Navbar.jsx` hidden at the top, fades in as the hero animation finishes; full-screen menu on phones
+- `src/components/MissionControl.jsx` work and projects as missions, plus the skills tech tree (`TechTree.jsx`).
+  **To add or edit a mission or skill, edit `src/data/missions.js` and `src/data/techTree.js`.**
 - `src/components/StarField.jsx` the sky, in two views: over the hero, the view from the ground
   (twinkling stars, Milky Way, small shooting stars, the occasional satellite or plane); past it, deep
   space (steady stars, distant galaxies, nebulae, a pulsar, the occasional supernova). Tuning constants
   at the top
-- `src/components/` other sections + ParallaxGlow
+- `src/components/` other sections (Contact) + ParallaxGlow
 - `src/hooks/useParallax.js` scroll hook
 - `src/assets/images/resource/` hero layers (Mountain_Fg, Lake_Fg, Moon, comet) and `moon_map.jpg`, the moon texture
   (NASA LRO, public domain, from NASA SVS), and `earth_map.jpg` (NASA Blue Marble, public domain,

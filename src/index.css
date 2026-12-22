@@ -690,3 +690,387 @@ body {
     gap: 0.7rem 1.2rem;
   }
 }
+
+/* ---------- Mission Control ----------
+   A console look: glass panels with corner brackets, monospace labels,
+   status lights. Status colors: in orbit (live) green, complete blue,
+   delivered amber. */
+.mono-label {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(204 227 237 / 0.62);
+}
+
+.status-orbit {
+  --status: #4ade80;
+}
+.status-complete {
+  --status: #7dd3fc;
+}
+.status-delivered {
+  --status: #fbbf24;
+}
+.status-light {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--status);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--status) 70%, transparent);
+}
+.status-light.status-orbit {
+  animation: orbit-pulse 2.4s ease-in-out infinite;
+}
+@keyframes orbit-pulse {
+  50% {
+    box-shadow: 0 0 2px color-mix(in srgb, var(--status) 40%, transparent);
+    opacity: 0.65;
+  }
+}
+.mission-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status) 8%, transparent);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--status);
+}
+.status-note {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* glass panel with two corner brackets */
+.mission-panel {
+  position: relative;
+  padding: 1.75rem;
+  border: 1px solid rgb(204 227 237 / 0.13);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(15 23 41 / 0.78), rgb(10 14 23 / 0.66));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.mission-panel::before,
+.mission-panel::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.mission-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid rgb(140 225 255 / 0.6);
+  border-left: 1.5px solid rgb(140 225 255 / 0.6);
+  border-top-left-radius: 14px;
+}
+.mission-panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1.5px solid rgb(140 225 255 / 0.6);
+  border-bottom: 1.5px solid rgb(140 225 255 / 0.6);
+  border-bottom-right-radius: 14px;
+}
+.tree-panel {
+  padding: 0;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .mission-panel {
+    padding: 1.3rem;
+  }
+}
+
+.mission-detail {
+  animation: mission-in 0.45s ease both;
+}
+@keyframes mission-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* objectives: hollow diamonds; outcomes: filled */
+.mission-list li {
+  position: relative;
+  margin-bottom: 0.65rem;
+  padding-left: 1.3rem;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.78);
+}
+.mission-list li::before {
+  content: '';
+  position: absolute;
+  top: 0.58em;
+  left: 0.15rem;
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgb(140 225 255 / 0.8);
+  transform: rotate(45deg);
+}
+.mission-list.is-outcomes li::before {
+  background: rgb(204 227 237 / 0.85);
+  border-color: transparent;
+}
+
+.mission-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.mission-filter,
+.tech-chip {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.mission-filter {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgb(204 227 237 / 0.16);
+  border-radius: 999px;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.6);
+}
+.mission-filter:hover {
+  color: #fff;
+  border-color: rgb(204 227 237 / 0.35);
+}
+.mission-filter[aria-pressed='true'] {
+  color: #fff;
+  border-color: rgb(204 227 237 / 0.5);
+  background: rgb(204 227 237 / 0.12);
+}
+.tech-chip {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgb(204 227 237 / 0.18);
+  border-radius: 6px;
+  background: rgb(204 227 237 / 0.04);
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 0.78);
+}
+.tech-chip:hover {
+  color: #fff;
+  border-color: rgb(204 227 237 / 0.45);
+}
+.tech-chip.is-active {
+  color: #fff;
+  border-color: rgb(255 226 170 / 0.8);
+  background: rgb(255 226 170 / 0.1);
+}
+
+.mission-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid rgb(204 227 237 / 0.1);
+  border-radius: 12px;
+  background: rgb(15 23 41 / 0.5);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.mission-item:hover {
+  border-color: rgb(204 227 237 / 0.26);
+  background: rgb(15 23 41 / 0.7);
+}
+.mission-item.is-selected {
+  border-color: rgb(140 225 255 / 0.5);
+  background: rgb(20 32 56 / 0.75);
+  box-shadow: inset 3px 0 0 rgb(140 225 255 / 0.85);
+}
+.mission-item.uses-skill {
+  border-color: rgb(255 226 170 / 0.6);
+  box-shadow: 0 0 18px rgb(255 226 170 / 0.12);
+}
+
+.mission-patch .patch-outer {
+  fill: none;
+  stroke: var(--status);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+  opacity: 0.75;
+}
+.mission-patch .patch-inner {
+  fill: rgb(15 23 41);
+  stroke: rgb(204 227 237 / 0.35);
+  stroke-width: 1.2;
+}
+.mission-patch .patch-icon {
+  fill: none;
+  stroke: rgb(226 240 255);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* tech tree: lines draw in branch by branch, then nodes light up */
+.tree-scroll {
+  overflow-x: auto;
+}
+.tech-tree {
+  position: relative;
+  min-width: 880px;
+}
+.tree-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lane-divider {
+  stroke: rgb(204 227 237 / 0.09);
+  stroke-dasharray: 4 6;
+}
+.tree-edge {
+  fill: none;
+  stroke: rgb(204 227 237 / 0.22);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke-dashoffset 0.9s ease calc(var(--col) * 0.18s + 0.1s),
+    stroke 0.3s ease,
+    opacity 0.3s ease;
+}
+.is-shown .tree-edge {
+  stroke-dashoffset: 0;
+}
+.tree-edge.is-lit {
+  stroke: rgb(140 225 255 / 0.75);
+}
+.tree-edge.is-path {
+  stroke: rgb(255 226 170 / 0.9);
+  stroke-width: 1.7;
+}
+.tree-edge.is-dim {
+  opacity: 0.25;
+}
+.lane-label {
+  position: absolute;
+  left: 1.4rem;
+  transform: translateY(-50%);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(204 227 237 / 0.45);
+}
+.tree-node {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.8rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(204 227 237 / 0.18);
+  border-radius: 8px;
+  background: rgb(12 18 32);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.68);
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+.tech-tree:not(.is-shown) .tree-node {
+  opacity: 0;
+}
+.is-shown .tree-node {
+  animation: node-in 0.5s ease backwards;
+  animation-delay: calc(var(--col) * 0.18s + 0.25s);
+}
+@keyframes node-in {
+  from {
+    opacity: 0;
+  }
+}
+.node-dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: background-color 0.25s ease;
+}
+.tree-node:hover {
+  color: #fff;
+  border-color: rgb(204 227 237 / 0.45);
+}
+.tree-node.is-lit {
+  color: #fff;
+  border-color: rgb(140 225 255 / 0.65);
+  box-shadow: 0 0 14px rgb(140 225 255 / 0.16);
+}
+.tree-node.is-lit .node-dot {
+  background: rgb(140 225 255);
+  border-color: rgb(140 225 255);
+}
+.tree-node.is-path {
+  color: #fff;
+  border-color: rgb(255 226 170 / 0.55);
+}
+.tree-node.is-active {
+  color: #fff;
+  border-color: rgb(255 226 170 / 0.95);
+  box-shadow: 0 0 18px rgb(255 226 170 / 0.22);
+}
+.tree-node.is-path .node-dot,
+.tree-node.is-active .node-dot {
+  background: rgb(255 226 170);
+  border-color: rgb(255 226 170);
+}
+.tech-tree .tree-node.is-dim {
+  opacity: 0.35;
+}
+.tree-info {
+  display: flex;
+  min-height: 3.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.4rem;
+  border-top: 1px solid rgb(204 227 237 / 0.1);
+  font-size: 0.9rem;
+}
+
+.mission-filter:focus-visible,
+.mission-item:focus-visible,
+.tech-chip:focus-visible,
+.tree-node:focus-visible {
+  outline: 1px solid rgb(204 227 237 / 0.8);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-detail,
+  .is-shown .tree-node,
+  .status-light.status-orbit {
+    animation: none;
+  }
+  .tree-edge {
+    stroke-dashoffset: 0;
+    transition: stroke 0.3s ease, opacity 0.3s ease;
+  }
+  .tech-tree:not(.is-shown) .tree-node {
+    opacity: 1;
+  }
+}

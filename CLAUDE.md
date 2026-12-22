@@ -7,7 +7,7 @@ Sodina's personal portfolio: React 19, Vite, Tailwind v4 (`@tailwindcss/vite`), 
 - This is a rebuild. The owner's original, more elaborate version was lost to an SSD failure before it was ever pushed. When building a new section, ask what the old version had before designing from scratch.
 - Theme: a moonlit night-sky landscape. Dark navy (`--color-space-black` #0a0e17), white text, and a pale moonlight blue, `rgb(204 227 237)`, for glows and outlines. Spaced uppercase small caps (letter-spacing ~0.2em) for UI labels. New UI should match this.
 - Design mockups for the hero are in `design/reference/`.
-- Done: hero, night sky, navbar (desktop + phone menu), About Me (`About.jsx` + `Earth.jsx`).
+- Done: hero, night sky, navbar (desktop + phone menu), About Me (`About.jsx` + `Earth.jsx`), Mission Control (`MissionControl.jsx`, `TechTree.jsx`, `MissionPatch.jsx`; content in `src/data/missions.js` and `src/data/techTree.js`).
 - Agreed page plan (December 2026): Hero → About Me → Mission Control → Solar System → Contact.
   - **About Me**: a scroll-driven zoom from the Milky Way to a "pale blue dot", then Earth turning to Cambodia ("calling Cambodia home"), then a short bio and quick facts. The owner asked to leave out awards/achievements and the profile photo here.
   - **Mission Control**: work and projects merged, each one a "mission" (Objectives = responsibilities, Outcomes = achievements), tagged Work / Internship / School, with skills as a game-style tech tree linked to the missions. The Experience and Projects sections are replaced by this.
