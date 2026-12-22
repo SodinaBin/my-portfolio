@@ -45,7 +45,18 @@ body {
   margin: 0 0.03em;
 }
 
-.moon-slot img {
+/* The moon itself: a square box centred in the slot (the 3D moon needs a
+   square), holding the canvas and the photo shown until it's ready */
+.moon-body {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.74em;
+  height: 0.74em;
+  margin-left: -0.37em;
+}
+
+.moon-body > * {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -62,4 +73,343 @@ body {
 :root[data-nav-hidden] .site-nav {
   visibility: hidden;
   pointer-events: none;
+}
+
+/* Once the hero is gone: a night-sky glass bar with a faint moonlit hairline. */
+.site-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(10 14 23 / 0.78), rgb(10 14 23 / 0.55));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgb(204 227 237 / 0.18), transparent) 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.site-nav.is-solid::before {
+  opacity: 1;
+}
+
+/* The moon logo, with a soft moonlight halo that brightens on hover. */
+.nav-moon {
+  border-radius: 50%;
+  filter: drop-shadow(0 0 6px rgb(204 227 237 / 0.35));
+  transition: filter 0.4s ease, transform 0.6s ease;
+}
+.nav-brand:hover .nav-moon {
+  filter: drop-shadow(0 0 10px rgb(204 227 237 / 0.7));
+  transform: rotate(-20deg);
+}
+
+/* Links: small spaced caps like the EXPLORE cue; a little star marks the
+   section on screen. */
+.nav-link {
+  position: relative;
+  padding: 0.35rem 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.6);
+  transition: color 0.25s ease;
+}
+.nav-link:hover,
+.nav-link[aria-current='page'] {
+  color: #fff;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.3rem;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgb(204 227 237 / 0.9), 0 0 14px 2px rgb(165 180 252 / 0.5);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.nav-link:hover::after {
+  opacity: 0.5;
+  transform: scale(0.7);
+}
+.nav-link[aria-current='page']::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Get In Touch: a moonlit glass pill instead of a solid white block. */
+.nav-cta {
+  border-radius: 9999px;
+  padding: 0.5rem 1.15rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(204 227 237 / 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.nav-cta:hover {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(204 227 237 / 0.7);
+  box-shadow: 0 0 18px rgb(204 227 237 / 0.25), inset 0 0 12px rgb(204 227 237 / 0.08);
+}
+
+/* Phone menu toggle: two lines that cross into an X. */
+.nav-toggle {
+  position: relative;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: -0.4rem;
+  cursor: pointer;
+}
+.nav-toggle span {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: #fff;
+  transition: transform 0.35s ease, right 0.35s ease;
+}
+.nav-toggle span:first-child {
+  transform: translateY(-3.5px);
+}
+.nav-toggle span:last-child {
+  right: 0.85rem; /* shorter second line */
+  transform: translateY(3.5px);
+}
+.nav-toggle[aria-expanded='true'] span:first-child {
+  transform: rotate(45deg);
+}
+.nav-toggle[aria-expanded='true'] span:last-child {
+  right: 0.5rem;
+  transform: rotate(-45deg);
+}
+
+/* Phone menu: a full-screen night-sky panel under the bar. Links fade up one
+   after another; the section on screen gets the same star as on desktop. */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgb(126 58 150 / 0.16), transparent 60%),
+    rgb(10 14 23 / 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+.mobile-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease;
+}
+.mobile-menu li,
+.mobile-menu .mobile-cta {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.mobile-menu.is-open li,
+.mobile-menu.is-open .mobile-cta {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.08s + var(--i) * 0.06s);
+}
+.mobile-link {
+  position: relative;
+  display: block;
+  padding: 0.25rem 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em; /* balance the trailing letter-spacing */
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.65);
+  transition: color 0.25s ease;
+}
+.mobile-link:hover,
+.mobile-link[aria-current='page'] {
+  color: #fff;
+}
+.mobile-link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.55rem;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgb(204 227 237 / 0.9), 0 0 14px 2px rgb(165 180 252 / 0.5);
+}
+
+.nav-link:focus-visible,
+.nav-cta:focus-visible,
+.nav-brand:focus-visible,
+.nav-toggle:focus-visible,
+.mobile-link:focus-visible {
+  outline: 1px solid rgb(204 227 237 / 0.8);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-moon,
+  .nav-link::after,
+  .nav-toggle span,
+  .mobile-menu li,
+  .mobile-menu .mobile-cta {
+    transition: none;
+  }
+  .mobile-menu li,
+  .mobile-menu .mobile-cta {
+    transform: none;
+  }
+  .nav-brand:hover .nav-moon {
+    transform: none;
+  }
+}
+
+/* ---------- Hero lake layer ----------
+   The lake is sized by screen height (see .hero-scene), so on wide
+   windows it's narrower than the screen: fade its sides out. On narrow
+   screens the faded edges are cropped off-screen anyway. */
+/* Landscape sizing (finished positions; the zoom starts larger):
+   --mtn-w   mountain width: at least full width, and tall so the peaks feel big
+   --mtn-top where the mountain image's top sits
+   --lake-w  lake width
+   --shore   where the lake's shoreline (~78% down its image) sits
+   --name-top where the name block sits */
+.hero-scene {
+  --mtn-w: max(100vw, 175vh);
+  --mtn-top: 37%;
+  --lake-w: 150vh;
+  --shore: 95%;
+  --name-top: 15vh;
+  --name-rise: 0.5; /* how far below its spot the name starts, in screen heights */
+}
+
+/* Portrait (phones, upright tablets): sizing by height would show only a
+   quarter of the range, so size by width instead to show nearly half of it.
+   The lake width and the shoreline's distance below the mountain top keep the
+   same ratio to the mountain as on desktop (0.76x and 0.3x its width), and
+   the shoreline sits low enough that the lake fills the bottom edge. The name
+   moves down a little so the sky above the peaks isn't empty, and starts
+   further down so it still begins hidden behind the forest. */
+@media (max-aspect-ratio: 4/5) {
+  .hero-scene {
+    --mtn-w: 220vw;
+    --lake-w: 168vw;
+    --shore: 96%;
+    --mtn-top: calc(96% - 65vw);
+    --name-top: 25vh;
+    --name-rise: 0.6;
+  }
+}
+
+.lake-layer {
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* The far mountains' lower slopes are normally hidden behind the lake; where
+   the lake is narrower than the window they'd show in the bottom corners,
+   so fade them out toward the bottom. */
+.mountain-layer {
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
+}
+
+/* ---------- Hero scroll cue ----------
+   A small star falls down a thin line and lands on the lake with a ripple,
+   on a loop. Star and ripple share one 2.6s cycle so they stay in sync. */
+.scroll-cue-track {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 56px;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.35));
+}
+
+.scroll-cue-star {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 6px 2px rgb(186 230 253 / 0.8),
+    0 0 14px 4px rgb(129 140 248 / 0.45);
+  animation: cue-fall 2.6s cubic-bezier(0.55, 0, 1, 0.45) infinite;
+}
+
+.scroll-cue-ripple {
+  display: block;
+  width: 36px;
+  height: 8px;
+  margin-top: -16px; /* centre it on the end of the line */
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  opacity: 0;
+  animation: cue-ripple 2.6s ease-out infinite;
+}
+
+@keyframes cue-fall {
+  0% { transform: translateY(-6px); opacity: 0; }
+  15% { opacity: 1; }
+  70% { transform: translateY(52px); opacity: 1; }
+  74%, 100% { transform: translateY(52px); opacity: 0; }
+}
+
+@keyframes cue-ripple {
+  0%, 69% { transform: scale(0.2); opacity: 0; }
+  72% { opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-star {
+    animation: none;
+    transform: translateY(52px);
+  }
+  .scroll-cue-ripple {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* Wide windows (wider than the lake): dim the sides so the scene falls off
+   into the night instead of showing where the lake ends. The last number in
+   each color is how dark the very edge gets (0 = none, 1 = solid). */
+@media (min-aspect-ratio: 3/2) {
+  .hero-vignette {
+    display: block;
+    background: linear-gradient(
+      to right,
+      rgb(10 14 23 / 0.6) 0%,
+      transparent 22%,
+      transparent 78%,
+      rgb(10 14 23 / 0.6) 100%
+    );
+  }
 }
