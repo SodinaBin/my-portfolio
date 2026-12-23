@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Earth from './Earth'
+import { useWheelLimit } from '../hooks/useWheelLimit'
 
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v))
 const lerp = (a, b, t) => a + (b - a) * t
@@ -9,21 +10,41 @@ const smoothstep = (t) => t * t * (3 - 2 * t)
 const inOut = (q, a, b, c, d) => smoothstep(range(q, a, b)) * (1 - smoothstep(range(q, c, d)))
 
 // Scroll story, driven by q (0 = section top reaches the top of the screen,
-// 1 = the end of the pinned scroll):
+// 1 = the end of the story; the hold comes after):
 //   1. "Somewhere in a quiet arm of the Milky Way…"
 //   2. a beam of sunlight with a tiny blue speck in it: "…on a pale blue dot…"
 //   3. the speck grows into the Earth, which turns until Cambodia faces us and
 //      a small light comes on there: "…calling Cambodia home."
 //   4. the Earth moves aside (up on phones) and the bio appears.
 const SCROLL_ROOM = 4.5 // pinned scroll length, in screen heights (more = each scroll step moves the story less)
+// After the story, the finished bio stays pinned for this much more scroll
+// (in screen heights), so it can be read without it sliding away; like the hero's.
+const HOLD_ROOM = 1
 // Pacing: the story glides toward the scroll position (EASE, per 60fps frame)
 // and never plays faster than MAX_SPEED (story per second), so a fast flick
-// still gives each line its moment. Scrolling itself is never slowed down.
+// still gives each line its moment.
 const EASE = 0.1
 const MAX_SPEED = 0.3
+// While the story is pinned, the wheel's speed limit (useWheelLimit) keeps
+// scrolling a little under the story's own top speed.
 const DOT_SCALE = 0.014 // the Earth's size while it's still a speck
 const HOME = { lon: 105, lat: 10 } // what faces us at the end: Cambodia (a little north of center)
 const SPIN = 150 // degrees the Earth turns on its way to Cambodia
+// The warp jump: while the speck grows into the Earth, stars streak past from
+// the Earth's position, like a jump to light speed. It's tied to the scroll
+// story (scrolling back reverses it), strongest mid-zoom.
+const WARP = { start: 0.37, end: 0.63, stars: 240, distance: 2.6 }
+
+// fixed random star field for the warp: a direction and a starting depth each
+function makeWarpStars() {
+  let seed = 7
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  return Array.from({ length: WARP.stars }, () => {
+    const angle = rand() * Math.PI * 2
+    const spread = 0.04 + rand() * 0.5 // how far off-centre, as a share of the screen
+    return { dx: Math.cos(angle) * spread, dy: Math.sin(angle) * spread, z: rand(), glow: 0.5 + rand() * 0.5 }
+  })
+}
 
 function About() {
   const sectionRef = useRef(null)
@@ -35,7 +56,9 @@ function About() {
   const dotRef = useRef(null)
   const earthRef = useRef(null)
   const bioRef = useRef(null)
+  const warpRef = useRef(null)
   const earthControl = useRef({ lon: HOME.lon + SPIN, lat: 0, marker: 0 })
+  useWheelLimit(sectionRef, 'pinned')
 
   useEffect(() => {
     const section = sectionRef.current
@@ -44,6 +67,11 @@ function About() {
     let current = 0
     let rafId = null
     let end = { x: 0, y: 0, scale: 1 }
+    const warpCanvas = warpRef.current
+    const warpCtx = warpCanvas.getContext('2d')
+    const warpStars = makeWarpStars()
+    let warpCenterY = 0.46
+    let warpDrawn = false
 
     // where the Earth ends up (beside the bio, or above it on phones): CSS vars
     // on .about-scene, read once and again on resize
@@ -54,11 +82,58 @@ function About() {
         y: parseFloat(style.getPropertyValue('--earth-end-y')) || 0,
         scale: parseFloat(style.getPropertyValue('--earth-end-scale')) || 1,
       }
+      warpCenterY = (parseFloat(style.getPropertyValue('--earth-y')) || 46) / 100
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      warpCanvas.width = Math.round(sceneRef.current.clientWidth * dpr)
+      warpCanvas.height = Math.round(sceneRef.current.clientHeight * dpr)
+      warpDrawn = true // force a redraw at the new size
+    }
+
+    // stars fly toward us as the zoom runs; each is a streak from where it was
+    // a moment ago to where it is now, longer the faster we go
+    function drawWarp(q) {
+      const span = range(q, WARP.start, WARP.end)
+      const strength = Math.sin(Math.PI * span) // 0 at the ends, 1 mid-jump
+      if (strength <= 0.001) {
+        if (warpDrawn) warpCtx.clearRect(0, 0, warpCanvas.width, warpCanvas.height)
+        warpDrawn = false
+        return
+      }
+      const w = warpCanvas.width
+      const h = warpCanvas.height
+      const cx = w / 2
+      const cy = h * warpCenterY
+      const size = Math.max(w, h)
+      const travel = smoothstep(span) * WARP.distance
+      const tail = 0.05 + 0.22 * strength // streak length, in depth
+      warpCtx.clearRect(0, 0, w, h)
+      warpCtx.lineCap = 'round'
+      for (const star of warpStars) {
+        // depth goes 1 (far) -> 0 (here), then wraps back to far
+        const z = 1 - ((((star.z + travel) % 1) + 1) % 1)
+        if (z < 0.02) continue
+        const far = Math.min(1, z + tail)
+        const x1 = cx + (star.dx * size * 0.12) / z
+        const y1 = cy + (star.dy * size * 0.12) / z
+        const x0 = cx + (star.dx * size * 0.12) / far
+        const y0 = cy + (star.dy * size * 0.12) / far
+        const near = 1 - z
+        warpCtx.globalAlpha = Math.min(1, strength * star.glow * (0.25 + near))
+        warpCtx.strokeStyle = near > 0.7 ? '#ffffff' : 'rgb(204, 227, 237)'
+        warpCtx.lineWidth = (0.6 + near * 1.8) * (w / sceneRef.current.clientWidth)
+        warpCtx.beginPath()
+        warpCtx.moveTo(x0, y0)
+        warpCtx.lineTo(x1, y1)
+        warpCtx.stroke()
+      }
+      warpCtx.globalAlpha = 1
+      warpDrawn = true
     }
 
     function readTarget() {
       const rect = section.getBoundingClientRect()
-      const distance = rect.height - window.innerHeight
+      // the story plays over the pinned scroll minus the hold at the end
+      const distance = rect.height - window.innerHeight * (1 + HOLD_ROOM)
       const scrolled = -rect.top
       target = distance > 0 ? (distance - scrolled < 1 ? 1 : clamp(scrolled / distance)) : 1
     }
@@ -95,6 +170,8 @@ function About() {
       earthControl.current.lon = HOME.lon + SPIN * (1 - spin)
       earthControl.current.lat = HOME.lat * spin
       earthControl.current.marker = smoothstep(range(q, 0.6, 0.66))
+
+      drawWarp(q)
 
       const bio = range(q, 0.74, 0.9)
       bioRef.current.style.visibility = bio > 0 ? 'visible' : 'hidden'
@@ -159,7 +236,7 @@ function About() {
       id="about"
       ref={sectionRef}
       className="relative"
-      style={{ height: `${(1 + SCROLL_ROOM) * 100}vh` }}
+      style={{ height: `${(1 + SCROLL_ROOM + HOLD_ROOM) * 100}vh` }}
       aria-labelledby="about-heading"
     >
       <div ref={sceneRef} className="about-scene sticky top-0 h-screen overflow-hidden">
@@ -170,6 +247,8 @@ function About() {
           <span />
         </div>
         <div ref={dotRef} className="about-dot" aria-hidden="true" />
+
+        <canvas ref={warpRef} className="about-warp" aria-hidden="true" />
 
         <div ref={earthRef} className="about-earth" aria-hidden="true">
           <Earth control={earthControl} />
@@ -193,10 +272,9 @@ function About() {
             Hello, I'm Sodina.
           </p>
           <p className="about-text" style={{ '--i': 2 }}>
-            I'm a fourth-year software engineering student who loves turning ideas into apps
-            people actually use. Most days you'll find me building mobile apps with Flutter,
-            picking up something new with every project, and enjoying the teamwork that gets them
-            shipped.
+            I'm curious about almost everything: how things work, why people do what they do, what's
+            out there past the stars. I don't have it all figured out, and I'm at peace with that.
+            I'd rather keep asking good questions than pretend to have every answer.
           </p>
           <p className="about-text about-text-soft" style={{ '--i': 3 }}>
             Just one small speck in a very big universe, trying to make it a little better, one
@@ -204,20 +282,20 @@ function About() {
           </p>
           <dl className="about-facts" style={{ '--i': 4 }}>
             <div>
-              <dt>Studying</dt>
-              <dd>Software Engineering, CamTech · since 2023</dd>
-            </div>
-            <div>
-              <dt>Home</dt>
+              <dt>Coordinates</dt>
               <dd>Cambodia</dd>
             </div>
             <div>
-              <dt>Languages</dt>
-              <dd>Khmer, English</dd>
+              <dt>Off-duty</dt>
+              <dd>History and philosophy videos, and the odd game</dd>
             </div>
             <div>
-              <dt>Building</dt>
-              <dd>Mobile apps with Flutter</dd>
+              <dt>Fuelled by</dt>
+              <dd>Coffee, hot pot and, of course, love</dd>
+            </div>
+            <div>
+              <dt>Believes in</dt>
+              <dd>Change, the only constant in the universe</dd>
             </div>
           </dl>
         </div>

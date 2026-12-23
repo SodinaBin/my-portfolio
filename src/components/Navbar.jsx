@@ -5,6 +5,7 @@ const links = [
   { label: 'Home', href: '#home' },
   { label: 'About Me', href: '#about' },
   { label: 'Missions', href: '#missions' },
+  { label: 'Beyond', href: '#beyond' },
 ]
 
 // Slim and see-through over the hero. Hidden at the top of the page; the Hero

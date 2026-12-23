@@ -540,6 +540,15 @@ body {
   box-shadow: 0 0 40px rgb(100 160 255 / 0.35);
 }
 
+/* the warp jump's star streaks (drawn by About.jsx), behind the Earth */
+.about-warp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* the speck, before it grows into the Earth */
 .about-dot {
   position: absolute;
@@ -688,6 +697,201 @@ body {
     margin-top: 1rem;
     padding-top: 0.9rem;
     gap: 0.7rem 1.2rem;
+  }
+}
+
+/* ---------- Liftoff: About Me → Mission Control ----------
+   A pinned scene (Launch.jsx): the rocket stands on the Earth's horizon,
+   lifts off and climbs out of frame. The rocket's box is a point at its
+   nozzle (Launch.jsx moves and turns it there); the drawing hangs above it. */
+.launch-scene {
+  --rocket-w: clamp(34px, 3.4vw, 52px);
+}
+.launch-earth {
+  position: absolute;
+  left: 50%;
+  top: 80%;
+  width: max(340vmax, 2400px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 0%,
+    #2a6aa8 0,
+    #123a66 4%,
+    #0b2444 10%,
+    #08162b 22%
+  );
+  box-shadow:
+    0 0 0 1px rgb(170 215 255 / 0.55),
+    0 -6px 26px rgb(120 190 255 / 0.45),
+    0 -30px 90px rgb(90 160 255 / 0.22);
+  transform: translate(-50%, 0);
+}
+.launch-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.launch-trail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.launch-trail-smoke {
+  stroke-width: 16;
+  filter: blur(7px);
+}
+.launch-trail-core {
+  stroke-width: 2.5;
+}
+.launch-smoke {
+  position: absolute;
+  left: 0;
+  top: 0;
+  --smoke: 0;
+}
+.launch-smoke span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--size) * 11vmin);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(225 232 240 / 0.5), rgb(204 227 237 / 0.16) 45%, transparent 68%);
+  transform: translate(-50%, -50%)
+    translate(calc(var(--dx) * var(--smoke) * 5vmin), calc(var(--dy) * var(--smoke) * 5vmin - 1.5vmin))
+    scale(calc(0.2 + var(--smoke) * 0.9));
+}
+.launch-rocket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  --flame: 0;
+}
+.launch-rocket svg {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--rocket-w) / -2);
+  width: var(--rocket-w);
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgb(204 227 237 / 0.25));
+}
+.rocket-body {
+  fill: #e8f0f5;
+}
+.rocket-nose,
+.rocket-band {
+  fill: rgb(140 200 235);
+}
+.rocket-fin {
+  fill: #8fa9b8;
+}
+.rocket-window {
+  fill: #0e2238;
+  stroke: rgb(140 225 255);
+  stroke-width: 1.4;
+}
+.rocket-nozzle {
+  fill: #4e5f6b;
+}
+.launch-flame {
+  position: absolute;
+  top: -2px;
+  left: calc(var(--rocket-w) * -0.24);
+  width: calc(var(--rocket-w) * 0.48);
+  height: calc(var(--rocket-w) * 1.9);
+  transform: scaleY(var(--flame));
+  transform-origin: 50% 0;
+  opacity: min(1, calc(var(--flame) * 3));
+}
+.launch-flame span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 45% 45% / 20% 20% 80% 80%;
+  background: radial-gradient(
+    ellipse 50% 100% at 50% 0%,
+    #fff 0 22%,
+    #ffe6ad 34%,
+    #ffad5c 58%,
+    rgb(255 120 60 / 0) 80%
+  );
+  filter: blur(1.5px);
+  box-shadow: 0 0 24px 6px rgb(255 190 110 / 0.35);
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .launch-flame span {
+    animation: flame-flicker 0.12s ease-in-out infinite alternate;
+  }
+}
+@keyframes flame-flicker {
+  to {
+    transform: scale(0.9, 1.12);
+  }
+}
+.launch-iss {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(46px, 4.6vw, 76px);
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgb(204 227 237 / 0.3));
+}
+.iss-truss {
+  fill: #c9d6de;
+}
+.iss-wing {
+  fill: #2c5a86;
+  stroke: #a9cdea;
+  stroke-width: 0.5;
+}
+.iss-module {
+  fill: #e6eef3;
+}
+.launch-count {
+  position: absolute;
+  left: 8%;
+  top: 40%;
+}
+.launch-count-main {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 18px rgb(204 227 237 / 0.45);
+}
+.launch-count .mono-label {
+  margin-top: 0.5rem;
+}
+.launch-next {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  text-align: center;
+  opacity: 0;
+}
+.launch-next-main {
+  margin-top: 0.6rem;
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 0 24px rgb(204 227 237 / 0.4);
+}
+@media (max-width: 767px) {
+  .launch-count {
+    left: 0;
+    right: 0;
+    top: 14%;
+    text-align: center;
   }
 }
 
@@ -876,30 +1080,434 @@ body {
   background: rgb(255 226 170 / 0.1);
 }
 
-.mission-item {
+/* the roster: character-select slots, a portrait and a name each. The
+   selected slot glows and points at the hologram. */
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.roster-slot {
+  position: relative;
   display: flex;
   width: 100%;
   align-items: center;
   gap: 0.9rem;
-  padding: 0.8rem 0.95rem;
+  padding: 0.55rem 0.95rem 0.55rem 0.55rem;
   border: 1px solid rgb(204 227 237 / 0.1);
   border-radius: 12px;
   background: rgb(15 23 41 / 0.5);
   cursor: pointer;
-  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
-.mission-item:hover {
-  border-color: rgb(204 227 237 / 0.26);
-  background: rgb(15 23 41 / 0.7);
+.roster-portrait {
+  position: relative;
+  width: 3.4rem;
+  height: 3.4rem;
+  flex-shrink: 0;
+  padding: 0.3rem;
+  border: 1px solid rgb(204 227 237 / 0.14);
+  border-radius: 9px;
+  background:
+    radial-gradient(circle at 50% 62%, rgb(140 225 255 / 0.12), transparent 70%),
+    rgb(10 14 23 / 0.7);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.mission-item.is-selected {
-  border-color: rgb(140 225 255 / 0.5);
-  background: rgb(20 32 56 / 0.75);
-  box-shadow: inset 3px 0 0 rgb(140 225 255 / 0.85);
+.roster-portrait svg {
+  display: block;
+  transition: transform 0.3s ease;
 }
-.mission-item.uses-skill {
+.roster-slot:hover {
+  border-color: rgb(204 227 237 / 0.28);
+  background: rgb(15 23 41 / 0.72);
+  transform: translateX(3px);
+}
+.roster-slot:hover .roster-portrait svg {
+  transform: scale(1.08);
+}
+.roster-slot.is-selected {
+  border-color: rgb(140 225 255 / 0.6);
+  background: linear-gradient(90deg, rgb(140 225 255 / 0.13), rgb(20 32 56 / 0.78) 65%);
+  box-shadow: 0 0 22px rgb(140 225 255 / 0.13);
+  transform: none;
+}
+.roster-slot.is-selected .roster-portrait {
+  border-color: rgb(140 225 255 / 0.7);
+  box-shadow: 0 0 14px rgb(140 225 255 / 0.3), inset 0 0 10px rgb(140 225 255 / 0.15);
+}
+/* the pointer toward the hologram */
+.roster-slot.is-selected::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -17px;
+  border: 7px solid transparent;
+  border-left-color: rgb(140 225 255 / 0.9);
+  transform: translateY(-50%);
+  filter: drop-shadow(0 0 6px rgb(140 225 255 / 0.8));
+  animation: roster-point 1.4s ease-in-out infinite;
+}
+@keyframes roster-point {
+  50% {
+    transform: translate(3px, -50%);
+    opacity: 0.6;
+  }
+}
+.roster-slot.uses-skill {
   border-color: rgb(255 226 170 / 0.6);
   box-shadow: 0 0 18px rgb(255 226 170 / 0.12);
+}
+
+/* phones and upright tablets: a sideways strip of portraits; the name is in
+   the hologram below */
+@media (max-width: 1023px) {
+  .roster {
+    flex-direction: row;
+    gap: 0.6rem;
+    margin-inline: -1.5rem;
+    padding: 0.2rem 1.5rem 1.1rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 1.5rem;
+    scrollbar-width: none;
+  }
+  .roster::-webkit-scrollbar {
+    display: none;
+  }
+  .roster li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .roster-slot {
+    width: 5.4rem;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.65rem 0.4rem 0.55rem;
+  }
+  .roster-slot:hover {
+    transform: none;
+  }
+  .roster-text {
+    flex: none;
+    text-align: center;
+  }
+  .roster-name,
+  .roster-meta {
+    display: none;
+  }
+  .roster-slot .status-light {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+  }
+  .roster-slot.is-selected::after {
+    top: auto;
+    right: auto;
+    bottom: -16px;
+    left: 50%;
+    border-left-color: transparent;
+    border-top-color: rgb(140 225 255 / 0.9);
+    transform: translateX(-50%);
+    animation-name: roster-point-down;
+  }
+  @keyframes roster-point-down {
+    50% {
+      transform: translate(-50%, 3px);
+      opacity: 0.6;
+    }
+  }
+}
+
+/* ---------- Mission Control: the hologram ----------
+   The selected mission, projected above a pad. --pad-w sizes the pad; the
+   beam starts at the pad's top and widens up to the hologram. */
+.holo-wrap {
+  container-type: inline-size;
+}
+.holo-stage {
+  --pad-w: min(70cqw, 26rem);
+  position: relative;
+  isolation: isolate;
+  padding-bottom: calc(var(--pad-w) * 0.175 + 1.6rem);
+}
+.holo {
+  position: relative;
+  overflow: hidden;
+  padding: 1.75rem;
+  border: 1px solid rgb(140 225 255 / 0.3);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgb(140 225 255 / 0.07), rgb(140 225 255 / 0.025) 55%, rgb(140 225 255 / 0.1)),
+    rgb(10 18 32 / 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 0 44px rgb(140 225 255 / 0.09), inset 0 0 32px rgb(140 225 255 / 0.06);
+  animation: holo-in 0.75s ease-out both;
+}
+/* scanlines */
+.holo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(140 225 255 / 0.045) 0 1px, transparent 1px 3px);
+}
+/* a faint bright band rolling down now and then */
+.holo::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(140 225 255 / 0.05), transparent);
+  transform: translateY(-100%);
+  animation: holo-roll 7s linear 1s infinite;
+}
+@keyframes holo-roll {
+  60%,
+  100% {
+    transform: translateY(560%);
+  }
+}
+.holo-content {
+  position: relative;
+  z-index: 1;
+}
+/* materialize: projected from the bottom up, with a short flicker */
+@keyframes holo-in {
+  0% {
+    clip-path: inset(100% 0 0 0 round 14px);
+    opacity: 0.35;
+  }
+  55% {
+    clip-path: inset(0 0 0 0 round 14px);
+    opacity: 0.9;
+  }
+  62% {
+    opacity: 0.45;
+  }
+  68% {
+    opacity: 0.95;
+  }
+  74% {
+    opacity: 0.65;
+  }
+  100% {
+    clip-path: inset(0 0 0 0 round 14px);
+    opacity: 1;
+  }
+}
+/* the bright edge that draws the hologram upward */
+.holo-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  animation: holo-sweep 0.45s ease-out both;
+}
+.holo-sweep::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(214 244 255), transparent);
+  box-shadow: 0 0 16px 3px rgb(140 225 255 / 0.55);
+}
+@keyframes holo-sweep {
+  from {
+    transform: translateY(0);
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+.holo-label {
+  color: rgb(140 225 255 / 0.78);
+}
+.holo-title {
+  color: rgb(238 249 255);
+  text-shadow: 0 0 18px rgb(140 225 255 / 0.4);
+}
+
+/* the patch as a hologram "model", gently turning, on its own small pad */
+.holo-model {
+  position: relative;
+  width: 5.75rem;
+  height: 5.75rem;
+  flex-shrink: 0;
+}
+.holo-model svg {
+  filter: drop-shadow(0 0 12px rgb(140 225 255 / 0.45));
+  animation: holo-sway 6s ease-in-out infinite;
+}
+.holo-model::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(140 225 255 / 0.45), transparent);
+}
+@keyframes holo-sway {
+  0%,
+  100% {
+    transform: perspective(320px) rotateY(-26deg) translateY(0);
+  }
+  50% {
+    transform: perspective(320px) rotateY(26deg) translateY(-4px);
+  }
+}
+
+/* role, org, dates and type, like a character's stat sheet */
+.holo-dossier {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.9rem 1.2rem;
+}
+.holo-dossier > div {
+  padding-left: 0.75rem;
+  border-left: 1px solid rgb(140 225 255 / 0.3);
+}
+.holo-dossier dt {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(140 225 255 / 0.6);
+}
+.holo-dossier dd {
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* the beam from the pad up to the hologram, with motes drifting up */
+.holo-beam,
+.holo-motes {
+  position: absolute;
+  inset: 0 0 calc(var(--pad-w) * 0.11);
+  z-index: -1;
+  pointer-events: none;
+}
+.holo-beam {
+  filter: blur(7px);
+}
+.holo-beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    calc(50% - var(--pad-w) * 0.33) 100%,
+    calc(50% + var(--pad-w) * 0.33) 100%,
+    100% 0,
+    0 0
+  );
+  background: linear-gradient(0deg, rgb(140 225 255 / 0.3), rgb(140 225 255 / 0.1) 30%, rgb(140 225 255 / 0.03) 70%, transparent);
+}
+.holo-motes span {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + (var(--p) - 2.5) * var(--pad-w) * 0.1);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(214 244 255);
+  box-shadow: 0 0 6px rgb(140 225 255);
+  opacity: 0;
+  animation: holo-mote 3.4s ease-out infinite;
+  animation-delay: calc(var(--p) * 0.57s);
+}
+@keyframes holo-mote {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-9rem);
+    opacity: 0;
+  }
+}
+
+/* the projector pad */
+.holo-pad {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--pad-w);
+  overflow: visible;
+  transform: translateX(-50%);
+}
+.holo-pad .pad-top {
+  fill: rgb(18 30 50);
+  stroke: rgb(140 225 255 / 0.45);
+  stroke-width: 1.2;
+}
+.holo-pad .pad-ring {
+  fill: none;
+  stroke: rgb(140 225 255 / 0.75);
+  stroke-width: 1.3;
+  stroke-dasharray: 10 14;
+  animation: pad-spin 8s linear infinite;
+}
+.holo-pad .pad-ring-2 {
+  stroke: rgb(204 240 255 / 0.6);
+  stroke-dasharray: 4 9;
+  animation-direction: reverse;
+  animation-duration: 6s;
+}
+@keyframes pad-spin {
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+.holo-pad .pad-glow {
+  animation: pad-pulse 3.4s ease-in-out infinite;
+}
+@keyframes pad-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 767px) {
+  .holo {
+    padding: 1.3rem;
+  }
+  .holo-dossier {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .holo-model {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo,
+  .holo::after,
+  .holo-model svg,
+  .holo-pad .pad-ring,
+  .holo-pad .pad-glow,
+  .roster-slot.is-selected::after {
+    animation: none;
+  }
+  .holo-sweep,
+  .holo-motes {
+    display: none;
+  }
 }
 
 .mission-patch .patch-outer {
@@ -920,6 +1528,257 @@ body {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ---------- Mission Control: the visual feed ----------
+   App screenshots in a phone, projected in place of the mission file. */
+.feed-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+  border: 1px solid rgb(140 225 255 / 0.5);
+  border-radius: 999px;
+  background: rgb(140 225 255 / 0.08);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(214 244 255);
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.feed-toggle svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.feed-toggle:hover,
+.feed-toggle:focus-visible {
+  border-color: rgb(140 225 255 / 0.9);
+  background: rgb(140 225 255 / 0.16);
+  box-shadow: 0 0 18px rgb(140 225 255 / 0.3);
+}
+.feed-toggle:focus-visible {
+  outline: 1px solid rgb(204 227 237 / 0.8);
+  outline-offset: 3px;
+}
+/* the button glows gently until it's been used, so it gets noticed */
+.feed-toggle[aria-pressed='false'] {
+  animation: feed-call 2.8s ease-in-out infinite;
+}
+@keyframes feed-call {
+  50% {
+    box-shadow: 0 0 16px rgb(140 225 255 / 0.35);
+  }
+}
+
+.feed {
+  display: grid;
+  gap: 1.75rem;
+  justify-items: center;
+}
+@container (min-width: 34rem) {
+  .feed {
+    grid-template-columns: 18.8rem minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 2.75rem;
+  }
+}
+
+.feed-device {
+  position: relative;
+  width: 16rem;
+  max-width: calc(100% - 2.8rem);
+  margin-inline: 1.4rem;
+}
+.feed-phone {
+  padding: 0.5rem;
+  border: 1px solid rgb(140 225 255 / 0.35);
+  border-radius: 2.2rem;
+  background: linear-gradient(150deg, rgb(32 46 72), rgb(7 11 20) 60%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.6),
+    0 0 34px rgb(140 225 255 / 0.18),
+    0 28px 60px rgb(0 0 0 / 0.55);
+  touch-action: pan-y;
+  user-select: none;
+}
+.feed-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 627 / 1280;
+  border-radius: 1.75rem;
+  background: var(--color-space-black);
+}
+/* the front camera */
+.feed-screen::before {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  z-index: 2;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #04060b;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.06);
+  transform: translateX(-50%);
+}
+/* a glare across the glass */
+.feed-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgb(255 255 255 / 0.09), transparent 38%);
+}
+.feed-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.feed-track img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  pointer-events: none;
+}
+
+.feed-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  place-items: center;
+  border: 1px solid rgb(140 225 255 / 0.45);
+  border-radius: 50%;
+  background: rgb(10 18 32 / 0.88);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.feed-arrow.is-prev {
+  left: -1.4rem;
+}
+.feed-arrow.is-next {
+  right: -1.4rem;
+}
+.feed-arrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.feed-arrow:hover,
+.feed-arrow:focus-visible {
+  border-color: rgb(140 225 255 / 0.9);
+  box-shadow: 0 0 16px rgb(140 225 255 / 0.35);
+  outline: none;
+}
+
+.feed-side {
+  width: 100%;
+  text-align: center;
+}
+.feed-caption {
+  min-height: 3.2em;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.86);
+}
+/* the list of frames: wide holograms only; narrow ones get dots */
+.feed-list {
+  display: none;
+}
+.feed-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.feed-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(204 227 237 / 0.25);
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+.feed-dots span.is-on {
+  background: rgb(140 225 255);
+  box-shadow: 0 0 8px rgb(140 225 255 / 0.8);
+  transform: scale(1.25);
+}
+@container (min-width: 34rem) {
+  .feed-side {
+    text-align: left;
+  }
+  .feed-dots {
+    display: none;
+  }
+  .feed-list {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .feed-list button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid rgb(204 227 237 / 0.1);
+    border-left: 2px solid rgb(140 225 255 / 0.2);
+    border-radius: 6px;
+    background: rgb(10 18 32 / 0.4);
+    text-align: left;
+    font-size: 0.88rem;
+    color: rgb(255 255 255 / 0.62);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+  .feed-list button:hover {
+    color: #fff;
+    border-color: rgb(204 227 237 / 0.28);
+  }
+  .feed-list button[aria-pressed='true'] {
+    color: #fff;
+    border-color: rgb(140 225 255 / 0.4);
+    border-left-color: rgb(140 225 255);
+    background: rgb(140 225 255 / 0.1);
+  }
+  .feed-list button:focus-visible {
+    outline: 1px solid rgb(204 227 237 / 0.8);
+    outline-offset: 2px;
+  }
+  .feed-num {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: rgb(140 225 255 / 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-track {
+    transition: none;
+  }
+  .feed-toggle[aria-pressed='false'] {
+    animation: none;
+  }
 }
 
 /* tech tree: lines draw in branch by branch, then nodes light up */
@@ -1053,7 +1912,7 @@ body {
 }
 
 .mission-filter:focus-visible,
-.mission-item:focus-visible,
+.roster-slot:focus-visible,
 .tech-chip:focus-visible,
 .tree-node:focus-visible {
   outline: 1px solid rgb(204 227 237 / 0.8);
@@ -1072,5 +1931,1222 @@ body {
   }
   .tech-tree:not(.is-shown) .tree-node {
     opacity: 1;
+  }
+}
+
+/* ---------- Beyond: the solar system ----------
+   The stage holds a clipped viewport with the "camera" (one transform on the
+   whole system; Beyond.jsx sets it). Visiting a planet: the camera flies to
+   it, the others fade, a reticle locks on and the briefing slides in. */
+.beyond-map {
+  position: relative;
+}
+.beyond-stage {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  scroll-margin: 5rem 0 1.5rem;
+}
+.beyond-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  /* soft edges, so zoomed-in orbits fade out instead of ending in a line */
+  mask-image:
+    linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.solar-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.25, 1);
+  --k: 1;
+}
+.orbit-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: opacity 0.6s ease;
+}
+.orbit-lines ellipse {
+  fill: none;
+  stroke: rgb(204 227 237 / 0.13);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.4s ease;
+}
+.orbit-lines ellipse.is-selected {
+  stroke: rgb(140 225 255 / 0.45);
+}
+.is-visiting .orbit-lines {
+  opacity: 0.6;
+}
+
+.solar-sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 8cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 42% 40%, #fffaf0, #ffe6ad 32%, #f8b85a 68%, #e98d3d);
+  box-shadow:
+    0 0 2.5cqw rgb(255 214 140 / 0.6),
+    0 0 8cqw rgb(255 190 110 / 0.28),
+    0 0 18cqw rgb(255 180 100 / 0.1);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+.solar-sun::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 220 150 / 0.28), transparent 62%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .solar-sun::before {
+    animation: sun-breathe 6s ease-in-out infinite;
+  }
+}
+@keyframes sun-breathe {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.7;
+  }
+}
+.is-visiting .solar-sun {
+  opacity: 0.35;
+}
+
+.solar-planet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max(15px, calc(var(--s) * 100cqw));
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: var(--depth, 1);
+  --lx: 35%;
+  --ly: 35%;
+  --shade: 0.62;
+}
+@container (max-width: 639px) {
+  .solar-planet {
+    width: max(18px, calc(var(--s) * 150cqw));
+  }
+  .solar-sun {
+    width: 11cqw;
+  }
+}
+.planet-fade {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.6s ease;
+}
+/* a bigger hit area than the planet itself */
+.solar-planet::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  border-radius: 50%;
+}
+/* the hover ring */
+.solar-planet::after {
+  content: '';
+  position: absolute;
+  inset: -38%;
+  border: 1px solid rgb(140 225 255 / 0);
+  border-radius: 50%;
+  transition: border-color 0.3s ease, inset 0.3s ease;
+  pointer-events: none;
+}
+.solar-planet:hover::after {
+  inset: -30%;
+  border-color: rgb(140 225 255 / 0.6);
+  box-shadow: 0 0 12px rgb(140 225 255 / 0.25);
+}
+.solar-planet:focus-visible {
+  outline: none;
+}
+.solar-planet:focus-visible::after {
+  inset: -30%;
+  border-color: rgb(204 227 237 / 0.9);
+}
+.planet-label {
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(204 227 237 / 0.85);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.solar-planet:hover .planet-label,
+.solar-planet:focus-visible .planet-label {
+  opacity: 1;
+}
+
+/* visiting: the others fade, the visited one drops its system-view extras
+   (they'd be blown up by the zoom) */
+.is-visiting .solar-planet {
+  pointer-events: none;
+}
+.is-visiting .solar-planet:not(.is-selected) .planet-fade {
+  opacity: 0;
+}
+.is-visiting .solar-planet::after,
+.is-visiting .planet-label {
+  opacity: 0;
+  transition: none;
+}
+.is-visiting .solar-planet.is-selected .planet-body::before {
+  animation-duration: 90s;
+}
+
+/* the warp: light streaks rushing past during a jump */
+.beyond-warp {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgb(204 227 237 / 0.16) 0deg 0.35deg,
+    transparent 0.35deg 5deg
+  );
+  mask-image: radial-gradient(circle at 50% 50%, transparent 14%, #000 40%, transparent 72%);
+  opacity: 0;
+  animation: beyond-warp 1.3s ease-in-out both;
+}
+@keyframes beyond-warp {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6) rotate(4deg);
+  }
+}
+
+/* the lock-on reticle, centred on the visited planet */
+.beyond-reticle {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: var(--fy, 50%);
+  width: calc(var(--big, 0px) * 1.32);
+  aspect-ratio: 1;
+  border: 1px dashed rgb(140 225 255 / 0.35);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.25);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.beyond-reticle::before,
+.beyond-reticle::after {
+  content: '';
+  position: absolute;
+  inset: -9%;
+  border: 1.5px solid transparent;
+  border-top-color: rgb(140 225 255 / 0.8);
+  border-bottom-color: rgb(140 225 255 / 0.8);
+  border-radius: 50%;
+}
+.beyond-reticle::after {
+  inset: -4%;
+  border: 1px solid transparent;
+  border-left-color: rgb(204 227 237 / 0.5);
+  border-right-color: rgb(204 227 237 / 0.5);
+}
+.is-visiting .beyond-reticle {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  transition: opacity 0.5s ease 1.05s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1.05s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-visiting .beyond-reticle::before {
+    animation: reticle-spin 14s linear infinite;
+  }
+  .is-visiting .beyond-reticle::after {
+    animation: reticle-spin 20s linear infinite reverse;
+  }
+}
+@keyframes reticle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.beyond-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: beyond-hint 3s ease-in-out infinite;
+}
+@keyframes beyond-hint {
+  50% {
+    opacity: 0.45;
+  }
+}
+.beyond-back {
+  position: absolute;
+  top: 4%;
+  left: 3%;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+  border: 1px solid rgb(140 225 255 / 0.45);
+  border-radius: 999px;
+  background: rgb(10 18 32 / 0.75);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  animation: beyond-fade-in 0.4s ease 0.9s both;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.beyond-back svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.beyond-back:hover,
+.beyond-back:focus-visible {
+  border-color: rgb(140 225 255 / 0.9);
+  box-shadow: 0 0 16px rgb(140 225 255 / 0.3);
+  outline: none;
+}
+@keyframes beyond-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the briefing: beside the planet on wide screens, under it otherwise */
+.beyond-brief-card {
+  animation: brief-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both;
+}
+@keyframes brief-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (min-width: 1024px) {
+  .beyond-brief {
+    position: absolute;
+    top: 50%;
+    right: 4%;
+    z-index: 4;
+    width: min(40%, 30rem);
+    transform: translateY(-50%);
+  }
+  @keyframes brief-in {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+  }
+}
+@media (max-width: 1023px) {
+  .beyond-brief {
+    margin-top: 1rem;
+  }
+}
+/* the asteroid belt: a slowly turning band of rocks between the outer worlds */
+.belt circle {
+  fill: rgb(196 178 160 / 0.6);
+}
+.belt,
+.belt-label {
+  transition: opacity 0.6s ease;
+}
+.belt-label {
+  position: absolute;
+  left: 50%;
+  z-index: 0;
+  max-width: 70%;
+  transform: translate(-50%, -50%);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgb(204 227 237 / 0.5);
+  text-shadow: 0 0 6px #0a0e17, 0 0 3px #0a0e17;
+  pointer-events: none;
+}
+@container (max-width: 639px) {
+  .belt-label {
+    display: none;
+  }
+}
+.is-visiting .belt,
+.is-visiting .belt-label {
+  opacity: 0;
+}
+
+/* the briefing's photo (click to enlarge) */
+.brief-photo {
+  display: block;
+  width: 100%;
+  margin-bottom: 1.1rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(204 227 237 / 0.22);
+  border-radius: 0.5rem;
+  cursor: zoom-in;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.brief-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.1;
+  object-fit: cover;
+}
+.brief-photo:hover,
+.brief-photo:focus-visible {
+  border-color: rgb(140 225 255 / 0.7);
+  box-shadow: 0 0 16px rgb(140 225 255 / 0.2);
+  outline: none;
+}
+.photo-dialog {
+  max-width: min(92vw, 70rem);
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgb(204 227 237 / 0.35);
+  border-radius: 0.6rem;
+  background: #0a0e17;
+  color: #fff;
+  cursor: zoom-out;
+}
+.photo-dialog::backdrop {
+  background: rgb(4 7 14 / 0.82);
+  backdrop-filter: blur(3px);
+}
+.photo-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 2.6rem);
+  margin: 0 auto;
+}
+.photo-dialog p {
+  padding: 0.7rem 1rem;
+  font-size: 0.62rem;
+}
+@media (min-width: 1024px) {
+  /* beside the planet, the briefing has to fit the stage's height */
+  .beyond-brief-card .brief-photo img {
+    aspect-ratio: 2.4;
+  }
+}
+
+.beyond-note {
+  max-width: 40rem;
+  margin: 1.1rem auto 0;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.5);
+}
+
+.planet-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+}
+.planet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.planet-body.planet-chip-body {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.mission-filter.planet-chip:focus-visible {
+  outline: 1px solid rgb(204 227 237 / 0.8);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solar-camera,
+  .planet-fade,
+  .solar-sun {
+    transition: none;
+  }
+  .beyond-warp,
+  .beyond-hint {
+    display: none;
+  }
+  .beyond-reticle,
+  .is-visiting .beyond-reticle {
+    transition: none;
+  }
+  .beyond-back,
+  .beyond-brief-card {
+    animation: none;
+  }
+}
+
+/* the real sphere: centred where the camera puts the planet, sized to it
+   (--big); the canvas is a little bigger for the atmosphere (Globe.jsx draws
+   the ball at 84% of it) */
+.beyond-globe {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: var(--fy, 50%);
+  z-index: 1;
+  width: var(--big, 0px);
+  aspect-ratio: 1;
+  isolation: isolate;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s ease;
+}
+.beyond-globe-ball {
+  position: absolute;
+  inset: calc(var(--big, 0px) * -0.0953);
+  z-index: 1;
+}
+.beyond-globe .planet-ring {
+  border-width: 3px;
+}
+.is-arrived .beyond-globe {
+  opacity: 1;
+  transition-duration: 0.6s;
+}
+.is-arrived .solar-planet.is-selected .planet-fade {
+  opacity: 0;
+}
+
+.beyond-credit {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.68rem;
+  color: rgb(255 255 255 / 0.32);
+}
+.beyond-credit a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.beyond-credit a:hover {
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* ---------- Beyond: planet looks ----------
+   The surface is ::before, drawn on a tile twice the planet's width so it can
+   turn (slide sideways) without a seam. ::after is the shading: lit from
+   (--lx, --ly), which the orbit loop points at the sun. */
+.planet-body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.planet-body::before,
+.planet-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.planet-body::before {
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  background-position: 0 50%;
+}
+.planet-body::after {
+  z-index: 1;
+  background: radial-gradient(
+    circle at var(--lx, 35%) var(--ly, 35%),
+    transparent 28%,
+    rgb(4 8 20 / var(--shade, 0.62)) 78%
+  );
+  box-shadow: inset -1px -1px 3px rgb(0 0 0 / 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .solar-planet .planet-body::before {
+    animation: planet-turn 40s linear infinite;
+  }
+}
+@keyframes planet-turn {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* Lumen: a night world, lit by its cities */
+.look-lumen::before {
+  background-image:
+    radial-gradient(circle at 12% 34%, #ffe3a1 0 2%, transparent 3.5%),
+    radial-gradient(circle at 18% 58%, #ffd58a 0 1.5%, transparent 3%),
+    radial-gradient(circle at 27% 44%, #fff0c4 0 2.4%, transparent 4%),
+    radial-gradient(circle at 39% 68%, #ffd58a 0 1.4%, transparent 2.8%),
+    radial-gradient(circle at 46% 30%, #ffe3a1 0 1.8%, transparent 3.2%),
+    radial-gradient(circle at 61% 52%, #fff0c4 0 2.6%, transparent 4.2%),
+    radial-gradient(circle at 68% 36%, #ffd58a 0 1.5%, transparent 3%),
+    radial-gradient(circle at 77% 64%, #ffe3a1 0 2%, transparent 3.5%),
+    radial-gradient(circle at 88% 42%, #ffd58a 0 1.6%, transparent 3%),
+    radial-gradient(ellipse 22% 30% at 25% 50%, rgb(120 110 170 / 0.5), transparent 70%),
+    radial-gradient(ellipse 18% 26% at 70% 48%, rgb(120 110 170 / 0.5), transparent 70%),
+    linear-gradient(180deg, #3a3f72, #262a52 50%, #1b1d3c);
+}
+.look-lumen {
+  box-shadow: 0 0 10px rgb(255 214 140 / 0.18);
+}
+
+/* Verdant: green land and blue sea */
+.look-verdant::before {
+  background-image:
+    radial-gradient(ellipse 9% 7% at 16% 30%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(ellipse 12% 5% at 62% 72%, rgb(255 255 255 / 0.5), transparent 70%),
+    radial-gradient(ellipse 13% 20% at 18% 45%, #5fae5f 57%, transparent 59%),
+    radial-gradient(ellipse 8% 14% at 30% 66%, #4c9a52 57%, transparent 59%),
+    radial-gradient(ellipse 15% 13% at 58% 34%, #6bb565 57%, transparent 59%),
+    radial-gradient(ellipse 9% 18% at 78% 56%, #4f9e55 57%, transparent 59%),
+    linear-gradient(180deg, #dceffa 0 7%, #3a86c4 9.5%, #2a6fb0 50%, #23609e 90.5%, #dceffa 93%);
+}
+.look-verdant {
+  box-shadow: 0 0 12px rgb(110 190 255 / 0.25);
+}
+
+/* Aurum: banded gold, with a ring */
+.look-aurum::before {
+  background-image: linear-gradient(
+    180deg,
+    #f6dea0,
+    #d9a54e 16%,
+    #f1cc84 28%,
+    #b47c35 42%,
+    #ecc47a 54%,
+    #c99447 68%,
+    #f3d69a 82%,
+    #b9853c
+  );
+}
+.planet-ring {
+  position: absolute;
+  top: 34%;
+  left: -55%;
+  width: 210%;
+  height: 32%;
+  border: 2px solid rgb(240 210 150 / 0.75);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(240 210 150 / 0.18);
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+.ring-back {
+  z-index: -1;
+  clip-path: inset(-10% -10% 50% -10%);
+  opacity: 0.6;
+}
+.ring-front {
+  z-index: 2;
+  clip-path: inset(50% -10% -10% -10%);
+}
+.planet-chip-body .planet-ring {
+  border-width: 1px;
+  box-shadow: none;
+}
+
+/* Gemma: a deep blue world, glinting with hidden gems */
+.look-gemma::before {
+  background-image:
+    radial-gradient(circle at 14% 40%, #e8fbff 0 1.2%, transparent 2.6%),
+    radial-gradient(circle at 33% 62%, #bff3ff 0 1%, transparent 2.2%),
+    radial-gradient(circle at 47% 28%, #e8fbff 0 1.4%, transparent 2.8%),
+    radial-gradient(circle at 66% 70%, #bff3ff 0 1.1%, transparent 2.4%),
+    radial-gradient(circle at 81% 38%, #e8fbff 0 1.3%, transparent 2.7%),
+    radial-gradient(ellipse 16% 6% at 30% 46%, rgb(160 220 255 / 0.35), transparent 70%),
+    radial-gradient(ellipse 20% 5% at 72% 56%, rgb(160 220 255 / 0.3), transparent 70%),
+    linear-gradient(180deg, #4a7fe0, #2f5fc4 22%, #3b6fd6 40%, #2650b0 58%, #3466cc 76%, #1f3f96);
+}
+.look-gemma {
+  box-shadow: 0 0 12px rgb(120 190 255 / 0.3);
+}
+
+/* Montes: a red world of mountains, with frosty poles */
+.look-montes::before {
+  background-image:
+    radial-gradient(ellipse 7% 9% at 20% 42%, #8a3d22 57%, transparent 60%),
+    radial-gradient(ellipse 5% 7% at 26% 46%, #e6a27a 30%, transparent 60%),
+    radial-gradient(ellipse 10% 7% at 52% 62%, #7d3720 57%, transparent 60%),
+    radial-gradient(ellipse 6% 10% at 74% 36%, #8a3d22 57%, transparent 60%),
+    radial-gradient(ellipse 4% 6% at 78% 40%, #e6a27a 30%, transparent 60%),
+    linear-gradient(180deg, #f3e6dc 0 6%, #c9714a 9%, #b65f3b 40%, #c4693f 62%, #a8532f 91%, #efe0d4 94%);
+}
+.look-montes {
+  box-shadow: 0 0 10px rgb(255 150 110 / 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solar-planet::after,
+  .planet-label {
+    transition: none;
+  }
+}
+
+
+/* ---------- Contact: the deep space network ----------
+   The observatory (below) above direct links and a transmission form. */
+/* ---------- Contact: the observatory (Observatory.jsx) ----------
+   A telescope site at night above the form. Everything moves with CSS
+   animations on SVG groups; the UFO's comings and goings are timed in JS. */
+.observatory-frame {
+  position: relative;
+}
+.observatory {
+  position: relative;
+  height: clamp(13rem, 24vw, 19rem);
+  overflow: hidden;
+  border: 1px solid rgb(204 227 237 / 0.14);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgb(10 14 23 / 0.35), rgb(12 20 34 / 0.6));
+}
+.observatory svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.obs-tag {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.obs-tag-left {
+  top: 1rem;
+  left: 1.2rem;
+}
+.obs-tag-right {
+  top: 0.75rem;
+  right: 1rem;
+}
+.obs-tag-bottom {
+  bottom: 0.9rem;
+  right: 1.2rem;
+  font-size: 0.58rem !important;
+  opacity: 0.6;
+}
+@media (max-width: 639px) {
+  .obs-tag-bottom {
+    display: none;
+  }
+  .observatory .obs-decoded {
+    top: 3.4rem;
+    font-size: 0.55rem !important;
+  }
+  .obs-tag-left {
+    top: auto;
+    bottom: 0.9rem;
+  }
+}
+.status-anomaly {
+  --status: #f472b6;
+}
+.status-light.status-anomaly {
+  animation: orbit-pulse 0.6s ease-in-out infinite;
+}
+
+.obs-stars circle {
+  fill: rgb(220 235 245 / 0.75);
+}
+.obs-stars .is-twinkle {
+  animation: obs-twinkle 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--t) * -6s);
+}
+@keyframes obs-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.obs-ridge {
+  fill: #101a2b;
+}
+.obs-ground {
+  fill: #0a111c;
+}
+.obs-dome rect,
+.obs-dome path {
+  fill: #1c2a3d;
+}
+.obs-dome .obs-slit {
+  fill: rgb(255 197 107 / 0.45);
+}
+.obs-laser path {
+  fill: none;
+}
+.obs-laser-glow {
+  filter: blur(3px);
+}
+.obs-laser {
+  animation: obs-laser 7s ease-in-out infinite;
+}
+@keyframes obs-laser {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* dishes: the whole array sweeps the sky together */
+.obs-pedestal {
+  fill: #2a3a4e;
+}
+.obs-bowl {
+  fill: #d4e0e8;
+  stroke: rgb(204 227 237 / 0.9);
+  stroke-width: 0.6;
+}
+.obs-strut {
+  fill: none;
+  stroke: #9fb3c2;
+  stroke-width: 0.9;
+}
+.obs-feed {
+  fill: rgb(204 227 237);
+  filter: drop-shadow(0 0 2px rgb(204 227 237 / 0.9));
+}
+.obs-tilt {
+  transform: rotate(-20deg);
+  animation: obs-sweep 18s ease-in-out infinite alternate;
+}
+@keyframes obs-sweep {
+  0% {
+    transform: rotate(-30deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  100% {
+    transform: rotate(28deg);
+  }
+}
+/* a UFO: every dish turns to it */
+.is-ufo .obs-tilt {
+  animation: none;
+  transform: rotate(var(--ufo-angle));
+  transition: transform 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.8s;
+}
+/* transmitting: the big dish points up and sends */
+.is-sending .is-big .obs-tilt {
+  animation: none;
+  transform: rotate(6deg);
+  transition: transform 1s ease;
+}
+.obs-hit,
+.obs-ufo-hit {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+.obs-waves path,
+.obs-ping path {
+  fill: none;
+  stroke: rgb(140 225 255 / 0.7);
+  stroke-width: 1;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.obs-waves path {
+  animation: obs-wave 4.2s ease-out infinite;
+  animation-delay: calc(var(--w) * 1.4s);
+}
+.is-sending .obs-waves path {
+  stroke: rgb(204 227 237);
+  animation-duration: 1.2s;
+  animation-delay: calc(var(--w) * 0.4s);
+}
+.obs-ping path {
+  stroke: #fff;
+  stroke-width: 1.4;
+  animation: obs-wave 0.9s ease-out both;
+  animation-delay: calc(var(--w) * 0.15s);
+}
+@keyframes obs-wave {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.4);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.6);
+  }
+}
+
+/* satellites drifting over, pulsing */
+.obs-sat-path {
+  animation-name: obs-sat;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes obs-sat {
+  from {
+    transform: translate(var(--x0), var(--y0));
+  }
+  to {
+    transform: translate(var(--x1), var(--y1));
+  }
+}
+.obs-sat-body {
+  fill: #e1e9ef;
+}
+.obs-sat-wing {
+  fill: #2c5a86;
+  stroke: #a9cdea;
+  stroke-width: 0.4;
+}
+.obs-sat-light {
+  fill: #ff6b6b;
+  animation: obs-blink 1.6s steps(1) infinite;
+}
+@keyframes obs-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.obs-sat-ring {
+  fill: none;
+  stroke: rgb(140 225 255 / 0.8);
+  stroke-width: 0.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: obs-sat-ring 2.6s ease-out infinite;
+}
+@keyframes obs-sat-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+
+/* the UFO: drops in from the right, hovers with its beam on, then zips off */
+.obs-ufo-path {
+  animation: obs-ufo 11s both;
+}
+@keyframes obs-ufo {
+  0% {
+    transform: translate(1080px, 30px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+  22% {
+    transform: translate(var(--hx), var(--hy));
+    animation-timing-function: ease-in-out;
+  }
+  34% {
+    transform: translate(calc(var(--hx) - 6px), calc(var(--hy) + 5px));
+    animation-timing-function: ease-in-out;
+  }
+  48% {
+    transform: translate(calc(var(--hx) + 5px), calc(var(--hy) - 4px));
+    animation-timing-function: ease-in-out;
+  }
+  62% {
+    transform: translate(var(--hx), var(--hy));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  100% {
+    transform: translate(-140px, -90px);
+  }
+}
+.obs-ufo-body {
+  fill: #9fb3c2;
+  stroke: rgb(220 235 245 / 0.8);
+  stroke-width: 0.6;
+}
+.obs-ufo-dome {
+  fill: rgb(140 225 255 / 0.55);
+}
+.obs-ufo-light {
+  fill: #b9f3ff;
+  animation: obs-blink 0.9s steps(1) infinite;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+.obs-ufo-beam {
+  opacity: 0;
+  animation: obs-beam 11s both;
+}
+@keyframes obs-beam {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  32%,
+  56% {
+    opacity: 0.8;
+  }
+  61%,
+  100% {
+    opacity: 0;
+  }
+}
+.obs-ufo {
+  filter: drop-shadow(0 0 6px rgb(140 225 255 / 0.55));
+}
+.obs-ufo.is-decoded .obs-ufo-light {
+  fill: #f9a8d4;
+}
+.obs-decoded {
+  position: absolute;
+  left: 50%;
+  top: 1rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #fbcfe8 !important;
+  text-shadow: 0 0 10px rgb(244 114 182 / 0.6);
+  animation: beyond-fade-in 0.4s ease both;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-tilt,
+  .obs-laser,
+  .obs-stars .is-twinkle,
+  .obs-sat-light,
+  .obs-sat-ring,
+  .obs-ufo-light {
+    animation: none;
+  }
+  .obs-sat-path {
+    animation: none;
+    transform: translate(var(--xm), var(--ym));
+  }
+  .obs-sat-ring {
+    opacity: 0;
+  }
+  .obs-waves path {
+    animation: none;
+    opacity: calc(0.7 - var(--w) * 0.2);
+    transform: translateY(calc(var(--w) * -14px)) scale(calc(0.7 + var(--w) * 0.3));
+  }
+  .obs-ufo-path {
+    animation: none;
+    transform: translate(var(--hx), var(--hy));
+  }
+  .obs-ufo-beam {
+    animation: none;
+    opacity: 0.8;
+  }
+  .is-ufo .obs-tilt {
+    transition: none;
+  }
+}
+
+.comms-link {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgb(204 227 237 / 0.1);
+  border-radius: 10px;
+  background: rgb(204 227 237 / 0.03);
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.comms-link:hover,
+.comms-link:focus-visible {
+  border-color: rgb(204 227 237 / 0.4);
+  background: rgb(204 227 237 / 0.07);
+  box-shadow: 0 0 18px rgb(204 227 237 / 0.12);
+}
+.comms-link-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  color: rgb(204 227 237 / 0.85);
+}
+.comms-link-label {
+  display: block;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(204 227 237 / 0.55);
+}
+.comms-link-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  color: #fff;
+}
+.comms-link-arrow {
+  margin-left: auto;
+  color: rgb(204 227 237 / 0.45);
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+.comms-link:hover .comms-link-arrow {
+  color: #fff;
+  transform: translate(2px, -2px);
+}
+
+.comms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.comms-field input,
+.comms-field textarea {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgb(204 227 237 / 0.16);
+  border-radius: 8px;
+  background: rgb(10 14 23 / 0.55);
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.comms-field textarea {
+  resize: vertical;
+  min-height: 9rem;
+}
+.comms-field input::placeholder,
+.comms-field textarea::placeholder {
+  color: rgb(255 255 255 / 0.28);
+}
+.comms-field input:focus,
+.comms-field textarea:focus {
+  outline: none;
+  border-color: rgb(204 227 237 / 0.6);
+  background: rgb(15 23 41 / 0.7);
+  box-shadow: 0 0 0 3px rgb(204 227 237 / 0.08), 0 0 18px rgb(204 227 237 / 0.12);
+}
+.comms-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* the send button: the navbar's moonlit pill, a size up */
+.comms-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid rgb(204 227 237 / 0.45);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.comms-send svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.3s ease;
+}
+.comms-send:hover:not(:disabled),
+.comms-send:focus-visible {
+  background: rgb(255 255 255 / 0.13);
+  border-color: rgb(204 227 237 / 0.8);
+  box-shadow: 0 0 22px rgb(204 227 237 / 0.28), inset 0 0 12px rgb(204 227 237 / 0.08);
+}
+.comms-send:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+.comms-send:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.comms-send:disabled svg {
+  animation: comms-send 0.9s ease-in-out infinite;
+}
+@keyframes comms-send {
+  50% {
+    transform: translateX(5px);
+    opacity: 0.4;
+  }
+}
+
+/* sent: a ring that pulses out once from a bright point */
+.comms-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100%;
+  padding: 1rem 0;
+}
+.comms-sent-mark {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin: 0.6rem 0 0 0.6rem;
+  border-radius: 50%;
+  background: rgb(204 227 237);
+  box-shadow: 0 0 14px rgb(204 227 237 / 0.9);
+}
+.comms-sent-mark::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1px solid rgb(204 227 237 / 0.7);
+  border-radius: 50%;
+  animation: comms-ping 2.4s ease-out infinite;
+}
+@keyframes comms-ping {
+  to {
+    inset: -26px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comms-sent-mark::after,
+  .comms-send:disabled svg {
+    animation: none;
   }
 }

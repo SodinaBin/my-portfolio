@@ -1,3 +1,10 @@
+import khemraQr from '../assets/images/resource/khemra_owner_session_qr.jpg'
+import khemraAttendance from '../assets/images/resource/khemra_my_attendance_page.jpg'
+import umamiMain from '../assets/images/resource/umami_main.jpg'
+import umamiShop from '../assets/images/resource/umami_shop_detail.jpg'
+import umamiMap from '../assets/images/resource/umami_map.jpg'
+import umamiCheckout from '../assets/images/resource/umami_order_screen.jpg'
+
 // Mission Control content: every project, logged as a mission. Newest first.
 //
 // To add or update one, edit this list:
@@ -6,8 +13,12 @@
 //   status      'orbit' (live) | 'complete' | 'delivered'
 //   statusNote  one short line under the status
 //   icon        'qr' | 'bowl' | 'chat' | 'scan' | 'car' (the patch; see MissionPatch.jsx)
-//   objectives  what the mission set out to do (your responsibilities)
+//   objectives  what the mission set out to do (your responsibilities); kept
+//               for reference, not shown on the site at the moment
 //   outcomes    what it achieved
+//   screens     optional app screenshots for the "visual feed" phone view:
+//               { src, caption, position? } (position = CSS object-position,
+//               to crop e.g. a phone status bar; screens are shown at 627x1280)
 //   tech        skill ids from techTree.js; they light up in the tech tree
 export const MISSIONS = [
   {
@@ -31,6 +42,10 @@ export const MISSIONS = [
     ],
     outcomes: ['Launched: the Attendance module is live in the Khemra app.'],
     tech: ['dart', 'flutter', 'rest', 'qr'],
+    screens: [
+      { src: khemraQr, caption: 'Session QR code: hosts switch between static and dynamic check-in codes.' },
+      { src: khemraAttendance, caption: 'My Attendance: every check-in and check-out, with late arrivals flagged.' },
+    ],
   },
   {
     id: 'umami',
@@ -57,6 +72,13 @@ export const MISSIONS = [
       'Delivered and kept improving the core features: food discovery, Surprise Bag reservations, location-based services, notifications and user engagement.',
     ],
     tech: ['dart', 'flutter', 'getx', 'rest', 'firebase', 'payments', 'git'],
+    screens: [
+      { src: umamiMain, caption: 'Discover: surplus food bags from shops nearby, at a discount.' },
+      { src: umamiShop, caption: 'Store page: rescue a Surprise Bag before closing time.' },
+      { src: umamiMap, caption: 'Explore: partner stores across Phnom Penh on the map.' },
+      // this one has the phone's status bar and buttons: crop them out
+      { src: umamiCheckout, caption: 'Checkout: self pickup or delivery, in a scheduled time slot.', position: '50% 37%' },
+    ],
   },
   {
     id: 'bnow',
